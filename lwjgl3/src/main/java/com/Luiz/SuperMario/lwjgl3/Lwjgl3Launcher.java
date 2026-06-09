@@ -23,8 +23,7 @@ public class Lwjgl3Launcher {
 
         configuration.setForegroundFPS(Lwjgl3ApplicationConfiguration.getDisplayMode().refreshRate + 1);
 
-        configuration.setWindowedMode(2900, 240);
-        //configuration.setWindowIcon("libgdx128.png", "libgdx64.png", "libgdx32.png", "libgdx16.png");
+        configuration.setWindowedMode(900, 350);
 
         return configuration;
     }

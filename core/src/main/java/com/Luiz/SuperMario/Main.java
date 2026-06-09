@@ -3,31 +3,87 @@ package com.Luiz.SuperMario;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.maps.MapProperties;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends ApplicationAdapter {
+    TiledMap map;
+    OrthogonalTiledMapRenderer mapRenderer;
     private SpriteBatch batch;
-    private Texture image;
+    private Texture TexturaMario;
+    private Sprite mario;
+    private float posx;
+    private float posy;
+    private float velocidade;
+    OrthographicCamera camera;
+    float mapWidth;
+    float halfW;
+    float halfH;
 
     @Override
     public void create() {
         batch = new SpriteBatch();
-        image = new Texture("mapa_mario.png");
+        TexturaMario = new Texture("imagem_mario.png");
+        map = new TmxMapLoader().load("mapa1.tmx");
+        mapRenderer = new OrthogonalTiledMapRenderer(map);
+        mario = new Sprite(TexturaMario);
+        posx = 50;
+        posy = 0;
+        velocidade = 50;
+        camera = new OrthographicCamera();
+        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
+        MapProperties props = map.getProperties();
+        int tileWidth = props.get("tilewidth", Integer.class);
+        int mapTilesX = props.get("width", Integer.class);
+        mapWidth = tileWidth * mapTilesX;
     }
 
     @Override
     public void render() {
+        this.moverMario();
         ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
-        batch.begin();
-        batch.draw(image, 0, 0);
-        batch.end();
 
+        halfW = camera.viewportWidth / 2;
+        halfH = camera.viewportHeight / 2;
+
+        camera.position.x = Math.max(halfW, Math.min(posx + 16, mapWidth - halfW));
+        camera.position.y = halfH;
+        camera.update();
+
+        mapRenderer.setView(camera);
+        mapRenderer.render();
+
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        batch.draw(mario, posx, posy, 32, 48);
+        batch.end();
     }
 
     @Override
     public void dispose() {
         batch.dispose();
-        image.dispose();
+        TexturaMario.dispose();
+        map.dispose();
+    }
+
+    private void moverMario() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)) {
+            if (posx < mapWidth - mario.getWidth()) {
+                posx += velocidade;
+            }
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.LEFT)) {
+            if (posx > 0) {
+                posx -= velocidade;
+            }
+        }
     }
 }
