@@ -1,5 +1,3 @@
-package com.Luiz.SuperMario;
-
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -13,11 +11,20 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 
-public class Main extends ApplicationAdapter {
+public class ObjetosDoJogo extends ApplicationAdapter {
     TiledMap map;
     OrthogonalTiledMapRenderer mapRenderer;
     private SpriteBatch batch;
     private Texture TexturaMario;
+    //novo-------------------------
+    private Texture texturaGoomba;
+    private Sprite[] goombas;
+    private static final int GOOMBA_WIDTH  = 32;
+    private static final int GOOMBA_HEIGHT = 32;
+    // Posição X e Y de cada Goomba no mapa tropa 
+    private final float[] goombaX = { 300f, 500f, 350f };
+    private final float[] goombaY = {   0f,   0f,   0f };
+    //-----------------------------
     private Sprite mario;
     private float posx;
     private float posy;
@@ -44,6 +51,16 @@ public class Main extends ApplicationAdapter {
         int tileWidth = props.get("tilewidth", Integer.class);
         int mapTilesX = props.get("width", Integer.class);
         mapWidth = tileWidth * mapTilesX;
+
+        //novo--------------------------------------------------
+        texturaGoomba = new Texture("Goomba.png");
+        goombas = new Sprite[goombaX.length];
+        for (int i = 0; i < goombas.length; i++) {
+            goombas[i] = new Sprite(texturaGoomba);
+            goombas[i].setPosition(goombaX[i], goombaY[i]);
+            goombas[i].setSize(GOOMBA_WIDTH, GOOMBA_HEIGHT);
+        }
+        //---------------------------------------------------------
     }
 
     @Override
@@ -64,6 +81,12 @@ public class Main extends ApplicationAdapter {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         batch.draw(mario, posx, posy, 32, 48);
+
+        //novo--------------------
+        for (Sprite g : goombas) {
+            g.draw(batch);
+        }
+        //------------------------
         batch.end();
     }
 
@@ -71,6 +94,7 @@ public class Main extends ApplicationAdapter {
     public void dispose() {
         batch.dispose();
         TexturaMario.dispose();
+        /*novo*/texturaGoomba.dispose();
         map.dispose();
     }
 
