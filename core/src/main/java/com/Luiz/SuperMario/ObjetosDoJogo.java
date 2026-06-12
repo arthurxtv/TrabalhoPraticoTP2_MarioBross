@@ -17,15 +17,12 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     OrthogonalTiledMapRenderer mapRenderer;
     private SpriteBatch batch;
     private Texture TexturaMario;
-    //novo-------------------------
     private Texture texturaGoomba;
     private Sprite[] goombas;
-    private static final int GOOMBA_WIDTH  = 32;
-    private static final int GOOMBA_HEIGHT = 32;
-    // Posição X e Y de cada Goomba no mapa tropa 
+    private static final int GOOMBA_WIDTH  = 20;
+    private static final int GOOMBA_HEIGHT = 20;
     private final float[] goombaX = { 300f, 500f, 350f };
-    private final float[] goombaY = {   0f,   0f,   0f };
-    //-----------------------------
+    private final float[] goombaY = {   15f,   15f,   15f };
     private Sprite mario;
     private float posx;
     private float posy;
@@ -35,16 +32,22 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     float halfW;
     float halfH;
 
+    private float velocidadeY = 0;
+    private float gravidade  = -600f;
+    private float pulo = 300f;
+    private float chao = 15f; // mesma altura inicial do posy
+    private boolean noChao = true;
+
     @Override
     public void create() {
         batch = new SpriteBatch();
-        TexturaMario = new Texture("imagem_mario.png");
+        TexturaMario = new Texture("Mario85.png"); //troquei o Mario para sua versão de 1985
         map = new TmxMapLoader().load("mapa1.tmx");
         mapRenderer = new OrthogonalTiledMapRenderer(map);
         mario = new Sprite(TexturaMario);
         posx = 50;
-        posy = 0;
-        velocidade = 50;
+        posy = 15;
+        velocidade = 80;//aumentei a velocidade do movimento do Mario 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
@@ -53,7 +56,6 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         int mapTilesX = props.get("width", Integer.class);
         mapWidth = tileWidth * mapTilesX;
 
-        //novo--------------------------------------------------
         texturaGoomba = new Texture("Goomba.png");
         goombas = new Sprite[goombaX.length];
         for (int i = 0; i < goombas.length; i++) {
@@ -61,7 +63,6 @@ public class ObjetosDoJogo extends ApplicationAdapter {
             goombas[i].setPosition(goombaX[i], goombaY[i]);
             goombas[i].setSize(GOOMBA_WIDTH, GOOMBA_HEIGHT);
         }
-        //---------------------------------------------------------
     }
 
     @Override
@@ -81,13 +82,13 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        batch.draw(mario, posx, posy, 32, 48);
+        batch.draw(mario, posx, posy, 42, 28);
 
-        //novo--------------------
+        
         for (Sprite g : goombas) {
             g.draw(batch);
         }
-        //------------------------
+        
         batch.end();
     }
 
@@ -95,20 +96,37 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     public void dispose() {
         batch.dispose();
         TexturaMario.dispose();
-        /*novo*/texturaGoomba.dispose();
+        texturaGoomba.dispose();
         map.dispose();
     }
 
     private void moverMario() {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)) {
+        float delta = Gdx.graphics.getDeltaTime(); //essa função serve somente para deixar o movimento do Mario mais fluido resumindo, pesquisei na biblioteca do lib, confiram dps
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
             if (posx < mapWidth - mario.getWidth()) {
-                posx += velocidade;
+                posx += velocidade * delta;
             }
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.LEFT)) {
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
             if (posx > 0) {
-                posx -= velocidade;
+                posx -= velocidade * delta;
             }
+            posx = Math.max(0, Math.min(posx, mapWidth - mario.getWidth()));
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.UP) && noChao) {
+            velocidadeY = pulo;
+            noChao = false;
+        }
+
+        //simula gravidade, aumenta a velocidade do pulo 
+        velocidadeY += gravidade * delta;
+        posy += velocidadeY * delta;
+
+        if(posy <= chao){ // "<=" pois depende do frame que irá pousar do mapa, ent qualquer valor que passar no chão será corrigido dnv :)
+            velocidadeY = 0;
+            posy = chao;
+            noChao = true; //isso permite pular dnv
         }
     }
 }
