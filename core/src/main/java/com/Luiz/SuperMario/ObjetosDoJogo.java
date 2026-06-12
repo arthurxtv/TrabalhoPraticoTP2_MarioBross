@@ -37,6 +37,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     private float pulo = 300f;
     private float chao = 15f; // mesma altura inicial do posy
     private boolean noChao = true;
+    private boolean olhandoParaDireita = true;
 
     @Override
     public void create() {
@@ -106,12 +107,24 @@ public class ObjetosDoJogo extends ApplicationAdapter {
             if (posx < mapWidth - mario.getWidth()) {
                 posx += velocidade * delta;
             }
+            
+            if (!olhandoParaDireita) {
+                mario.flip(true, false);//função flip serve simplesmente para inverter a textura, é da biblioteca do Lib
+                olhandoParaDireita = true;
+            }
+
         }
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
             if (posx > 0) {
                 posx -= velocidade * delta;
             }
             posx = Math.max(0, Math.min(posx, mapWidth - mario.getWidth()));
+            
+            if (olhandoParaDireita) {
+                mario.flip(true, false);
+                olhandoParaDireita = false;
+            }
+
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.UP) && noChao) {
