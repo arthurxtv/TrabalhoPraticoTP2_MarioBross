@@ -48,7 +48,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         mario = new Sprite(TexturaMario);
         posx = 50;
         posy = 15;
-        velocidade = 80;//aumentei a velocidade do movimento do Mario 
+        velocidade = 200;//aumentei a velocidade do movimento do Mario 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
@@ -104,7 +104,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     private void moverMario() {
         float delta = Gdx.graphics.getDeltaTime(); //essa função serve somente para deixar o movimento do Mario mais fluido resumindo, pesquisei na biblioteca do lib, confiram dps
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            if (posx < mapWidth - mario.getWidth()) {
+            if (posx < mapWidth - 42) { //mudei para 42 pois foi o valor definidor para a textura do mario quando foi desenhado
                 posx += velocidade * delta;
             }
             
@@ -118,7 +118,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
             if (posx > 0) {
                 posx -= velocidade * delta;
             }
-            posx = Math.max(0, Math.min(posx, mapWidth - mario.getWidth()));
+            posx = Math.max(0, Math.min(posx, mapWidth - 42)); //aqui a mesma coisa
             
             if (olhandoParaDireita) {
                 mario.flip(true, false);
