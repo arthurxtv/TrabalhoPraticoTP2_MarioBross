@@ -21,8 +21,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     private Sprite[] goombas;
     private static final int GOOMBA_WIDTH  = 20;
     private static final int GOOMBA_HEIGHT = 20;
-    private final float[] goombaX = { 300f, 500f, 350f };
-    private final float[] goombaY = {   15f,   15f,   15f };
+    private final float[] goombaX = { 150f, 680f, 435f }; //final é que o valor não pode ser alterado quando inicializado o programa, isso evita bugs
+    private final float[] goombaY = {   15f,   15f,   15f }; //final é que o valor não pode ser alterado quando inicializado o programa, isso evita bugs
     private Sprite mario;
     private float posx;
     private float posy;
@@ -35,20 +35,25 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     private float velocidadeY = 0;
     private float gravidade  = -600f;
     private float pulo = 300f;
-    private float chao = 15f; // mesma altura inicial do posy
+    private float chao = 15f; 
     private boolean noChao = true;
     private boolean olhandoParaDireita = true;
+
+    private boolean[] goombaVivo = {true, true, true };
+    private float[] goombaVelo = {40f, 40f, 40f};
+    private final float areaDosGoomba[] = {150f, 100f, 85f};
+    private final float[] goombaXInicial = { 150f, 680f, 435f };
 
     @Override
     public void create() {
         batch = new SpriteBatch();
-        TexturaMario = new Texture("Mario85.png"); //troquei o Mario para sua versão de 1985
+        TexturaMario = new Texture("Mario85.png"); 
         map = new TmxMapLoader().load("mapa1.tmx");
         mapRenderer = new OrthogonalTiledMapRenderer(map);
         mario = new Sprite(TexturaMario);
         posx = 50;
         posy = 15;
-        velocidade = 80;//aumentei a velocidade do movimento do Mario 
+        velocidade = 80; 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
@@ -69,8 +74,9 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     @Override
     public void render() {
         this.moverMario();
+        this.moverGoomba();
         ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
-
+        
         halfW = camera.viewportWidth / 2;
         halfH = camera.viewportHeight / 2;
 
@@ -102,14 +108,14 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     }
 
     private void moverMario() {
-        float delta = Gdx.graphics.getDeltaTime(); //essa função serve somente para deixar o movimento do Mario mais fluido resumindo, pesquisei na biblioteca do lib, confiram dps
+        float delta = Gdx.graphics.getDeltaTime();
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
             if (posx < mapWidth - mario.getWidth()) {
                 posx += velocidade * delta;
             }
             
             if (!olhandoParaDireita) {
-                mario.flip(true, false);//função flip serve simplesmente para inverter a textura, é da biblioteca do Lib
+                mario.flip(true, false);
                 olhandoParaDireita = true;
             }
 
@@ -132,14 +138,32 @@ public class ObjetosDoJogo extends ApplicationAdapter {
             noChao = false;
         }
 
-        //simula gravidade, aumenta a velocidade do pulo 
         velocidadeY += gravidade * delta;
         posy += velocidadeY * delta;
 
-        if(posy <= chao){ // "<=" pois depende do frame que irá pousar do mapa, ent qualquer valor que passar no chão será corrigido dnv :)
+        if(posy <= chao){ 
             velocidadeY = 0;
             posy = chao;
-            noChao = true; //isso permite pular dnv
+            noChao = true; 
         }
     }
+    
+     private void moverGoomba() {
+        float delta = Gdx.graphics.getDeltaTime(); 
+             for (int i = 0; i < goombas.length; i++){
+
+                if(!goombaVivo[i]){
+                    continue;
+                } 
+
+            goombaX[i] += goombaVelo[i] * delta;
+
+            if(goombaX[i] > goombaXInicial[i] + areaDosGoomba[i] || goombaX[i] < goombaXInicial[i] - areaDosGoomba[i]){ //condição de inversão
+                goombaVelo[i] = -goombaVelo[i]; //inverte a direção tropa
+            }
+            goombas[i].setPosition(goombaX[i], goombaY[i]);
+        }
+    }
+
+    
 }
