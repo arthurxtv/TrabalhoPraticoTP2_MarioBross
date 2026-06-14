@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -16,14 +17,12 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     TiledMap map;
     OrthogonalTiledMapRenderer mapRenderer;
     private SpriteBatch batch;
-    private Texture TexturaMario;
     private Texture texturaGoomba;
     private Sprite[] goombas;
     private static final int GOOMBA_WIDTH  = 20;
     private static final int GOOMBA_HEIGHT = 20;
     private final float[] goombaX = { 300f, 500f, 350f };
     private final float[] goombaY = {   15f,   15f,   15f };
-    private Sprite mario;
     private float posx;
     private float posy;
     private float velocidade;
@@ -31,6 +30,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     float mapWidth;
     float halfW;
     float halfH;
+    private Personagem personagem;
+    private Texture texturaMario;
 
     private float velocidadeY = 0;
     private float gravidade  = -600f;
@@ -42,10 +43,12 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     @Override
     public void create() {
         batch = new SpriteBatch();
-        TexturaMario = new Texture("Mario85.png"); //troquei o Mario para sua versão de 1985
         map = new TmxMapLoader().load("mapa1.tmx");
         mapRenderer = new OrthogonalTiledMapRenderer(map);
-        mario = new Sprite(TexturaMario);
+        texturaMario = new Texture("Mario85.png");
+        personagem = new Personagem(new Sprite(texturaMario), (TiledMapTileLayer) map.getLayers().get(0));
+        personagem.setPosition(posx, posy);
+        personagem.setSize(42, 28);
         posx = 50;
         posy = 15;
         velocidade = 200;//aumentei a velocidade do movimento do Mario 
@@ -74,7 +77,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         halfW = camera.viewportWidth / 2;
         halfH = camera.viewportHeight / 2;
 
-        camera.position.x = Math.max(halfW, Math.min(posx + 16, mapWidth - halfW));
+        camera.position.x = Math.max(halfW, Math.min(personagem.getX() + 16, mapWidth - halfW));
         camera.position.y = halfH;
         camera.update();
 
@@ -83,7 +86,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        batch.draw(mario, posx, posy, 42, 28);
+        personagem.draw(batch);
 
         
         for (Sprite g : goombas) {
@@ -96,7 +99,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     @Override
     public void dispose() {
         batch.dispose();
-        TexturaMario.dispose();
+        texturaMario.dispose();
         texturaGoomba.dispose();
         map.dispose();
     }
@@ -104,24 +107,24 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     private void moverMario() {
         float delta = Gdx.graphics.getDeltaTime(); //essa função serve somente para deixar o movimento do Mario mais fluido resumindo, pesquisei na biblioteca do lib, confiram dps
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            if (posx < mapWidth - 42) { //mudei para 42 pois foi o valor definidor para a textura do mario quando foi desenhado
-                posx += velocidade * delta;
+            if (personagem.getX() < mapWidth - 42) { //mudei para 42 pois foi o valor definidor para a textura do mario quando foi desenhado
+                personagem.setX(personagem.getX() + velocidade * delta);
             }
             
             if (!olhandoParaDireita) {
-                mario.flip(true, false);//função flip serve simplesmente para inverter a textura, é da biblioteca do Lib
+                personagem.flip(true, false);//função flip serve simplesmente para inverter a textura, é da biblioteca do Lib
                 olhandoParaDireita = true;
             }
 
         }
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            if (posx > 0) {
-                posx -= velocidade * delta;
+            if (personagem.getX() > 0) {
+                personagem.setX(personagem.getX() - velocidade * delta);
             }
-            posx = Math.max(0, Math.min(posx, mapWidth - 42)); //aqui a mesma coisa
+            personagem.setX(Math.max(0, Math.min(personagem.getX(), mapWidth - 42)));
             
             if (olhandoParaDireita) {
-                mario.flip(true, false);
+                personagem.flip(true, false);
                 olhandoParaDireita = false;
             }
 
@@ -134,11 +137,12 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
         //simula gravidade, aumenta a velocidade do pulo 
         velocidadeY += gravidade * delta;
-        posy += velocidadeY * delta;
+        personagem.setY(personagem.getY() + velocidadeY * delta);
 
-        if(posy <= chao){ // "<=" pois depende do frame que irá pousar do mapa, ent qualquer valor que passar no chão será corrigido dnv :)
+
+        if(personagem.getY() <= chao){ // "<=" pois depende do frame que irá pousar do mapa, ent qualquer valor que passar no chão será corrigido dnv :)
             velocidadeY = 0;
-            posy = chao;
+            personagem.setY(chao);
             noChao = true; //isso permite pular dnv
         }
     }
