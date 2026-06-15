@@ -11,6 +11,8 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.BitmapFont; //desenhar texto, pesquisar
+import com.badlogic.gdx.graphics.Color; //novo import para definir cor do texto, pesquisar
 
 public class ObjetosDoJogo extends ApplicationAdapter {
     TiledMap map;
@@ -22,6 +24,16 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
     private Texture texturaGoomba;
     private Sprite[] goombas;
+
+    //placar de pontos
+    private BitmapFont fonte; 
+    private int pontos = 0;
+    private OrthographicCamera cameraFixa; //camera fixada, usada para placar
+
+    //contagem de tempo
+    private BitmapFont timer;
+    private float tempo = 0f; 
+    private OrthographicCamera cameraTimer;
     
     private static final int GOOMBA_WIDTH  = 20;
     private static final int GOOMBA_HEIGHT = 20;
@@ -63,10 +75,28 @@ public class ObjetosDoJogo extends ApplicationAdapter {
             goombas[i].setPosition(goombaX[i], goombaY[i]);
             goombas[i].setSize(GOOMBA_WIDTH, GOOMBA_HEIGHT);
         }
+
+        fonte = new BitmapFont();
+        fonte.setColor(Color.WHITE);
+        fonte.getData().setScale(1.5f);
+
+        cameraFixa = new OrthographicCamera();
+        cameraFixa.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        
+        timer = new BitmapFont();
+        timer.setColor(Color.WHITE);
+        timer.getData().setScale(1.5f);
+        
+        cameraTimer = new OrthographicCamera();
+        cameraTimer.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+       
     }
 
     @Override
     public void render() {
+        float contar = Gdx.graphics.getDeltaTime(); //pegar o tempo decorrido
+        tempo += contar; //ir contando
+
         personagem.update(Gdx.graphics.getDeltaTime());
         this.moverGoomba();
         ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
@@ -77,6 +107,10 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         camera.position.x = Math.max(halfW, Math.min(personagem.getX() + 16, mapWidth - halfW));
         camera.position.y = halfH;
         camera.update();
+
+        //resolve o problema de maximizar a tela, tava dando pau
+        cameraFixa.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        cameraTimer.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         mapRenderer.setView(camera);
         mapRenderer.render();
@@ -91,6 +125,18 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         }
         
         batch.end();
+
+        //para os pontos
+        batch.setProjectionMatrix(cameraFixa.combined);
+        batch.begin();
+        fonte.draw(batch, "PONTOS\n" + pontos, 20, Gdx.graphics.getHeight() - 20);
+        batch.end();
+
+        //para o tempo
+        batch.setProjectionMatrix(cameraTimer.combined);
+        batch.begin();
+        timer.draw(batch, "TEMPO\n" + (int)tempo, Gdx.graphics.getWidth() / 2f - 50, Gdx.graphics.getHeight() - 20);
+        batch.end();
     }
 
     @Override
@@ -99,6 +145,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         TexturaMario.dispose();
         texturaGoomba.dispose();
         map.dispose();
+        fonte.dispose(); 
+        timer.dispose();
     }
 
      private void moverGoomba() {
