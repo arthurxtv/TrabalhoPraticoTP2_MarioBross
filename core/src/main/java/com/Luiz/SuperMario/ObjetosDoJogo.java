@@ -4,63 +4,57 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 
 public class ObjetosDoJogo extends ApplicationAdapter {
     TiledMap map;
     OrthogonalTiledMapRenderer mapRenderer;
     private SpriteBatch batch;
+
     private Texture TexturaMario;
+    Personagem personagem;
+
     private Texture texturaGoomba;
     private Sprite[] goombas;
+    
     private static final int GOOMBA_WIDTH  = 20;
     private static final int GOOMBA_HEIGHT = 20;
     private final float[] goombaX = { 150f, 680f, 435f }; //final é que o valor não pode ser alterado quando inicializado o programa, isso evita bugs
     private final float[] goombaY = {   15f,   15f,   15f }; //final é que o valor não pode ser alterado quando inicializado o programa, isso evita bugs
-    private Sprite mario;
-    private float posx;
-    private float posy;
-    private float velocidade;
+    private boolean[] goombaVivo = {true, true, true };
+    private float[] goombaVelo = {40f, 40f, 40f};
+    private final float areaDosGoomba[] = {150f, 100f, 85f};
+    private final float[] goombaXInicial = { 150f, 680f, 435f };
+    
     OrthographicCamera camera;
     float mapWidth;
     float halfW;
     float halfH;
 
-    private float velocidadeY = 0;
-    private float gravidade  = -600f;
-    private float pulo = 300f;
-    private float chao = 15f; 
-    private boolean noChao = true;
-    private boolean olhandoParaDireita = true;
-
-    private boolean[] goombaVivo = {true, true, true };
-    private float[] goombaVelo = {40f, 40f, 40f};
-    private final float areaDosGoomba[] = {150f, 100f, 85f};
-    private final float[] goombaXInicial = { 150f, 680f, 435f };
-
     @Override
     public void create() {
-        batch = new SpriteBatch();
-        TexturaMario = new Texture("Mario85.png"); 
+        batch = new SpriteBatch(); 
+
         map = new TmxMapLoader().load("mapa1.tmx");
         mapRenderer = new OrthogonalTiledMapRenderer(map);
-        mario = new Sprite(TexturaMario);
-        posx = 50;
-        posy = 15;
-        velocidade = 80; 
-        camera = new OrthographicCamera();
-        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         MapProperties props = map.getProperties();
         int tileWidth = props.get("tilewidth", Integer.class);
         int mapTilesX = props.get("width", Integer.class);
         mapWidth = tileWidth * mapTilesX;
+        
+        TexturaMario = new Texture("Mario85.png");
+        personagem = new Personagem(new Sprite(TexturaMario), (TiledMapTileLayer) map.getLayers().get(0), mapWidth);
+
+        camera = new OrthographicCamera();
+        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
 
         texturaGoomba = new Texture("Goomba.png");
         goombas = new Sprite[goombaX.length];
@@ -73,14 +67,14 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
     @Override
     public void render() {
-        this.moverMario();
+        personagem.update(Gdx.graphics.getDeltaTime());
         this.moverGoomba();
         ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
-        
+
         halfW = camera.viewportWidth / 2;
         halfH = camera.viewportHeight / 2;
 
-        camera.position.x = Math.max(halfW, Math.min(posx + 16, mapWidth - halfW));
+        camera.position.x = Math.max(halfW, Math.min(personagem.getX() + 16, mapWidth - halfW));
         camera.position.y = halfH;
         camera.update();
 
@@ -89,7 +83,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        batch.draw(mario, posx, posy, 42, 28);
+        personagem.draw(batch);
 
         
         for (Sprite g : goombas) {
@@ -107,47 +101,6 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         map.dispose();
     }
 
-    private void moverMario() {
-        float delta = Gdx.graphics.getDeltaTime();
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            if (posx < mapWidth - mario.getWidth()) {
-                posx += velocidade * delta;
-            }
-            
-            if (!olhandoParaDireita) {
-                mario.flip(true, false);
-                olhandoParaDireita = true;
-            }
-
-        }
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            if (posx > 0) {
-                posx -= velocidade * delta;
-            }
-            posx = Math.max(0, Math.min(posx, mapWidth - mario.getWidth()));
-            
-            if (olhandoParaDireita) {
-                mario.flip(true, false);
-                olhandoParaDireita = false;
-            }
-
-        }
-
-        if (Gdx.input.isKeyJustPressed(Input.Keys.UP) && noChao) {
-            velocidadeY = pulo;
-            noChao = false;
-        }
-
-        velocidadeY += gravidade * delta;
-        posy += velocidadeY * delta;
-
-        if(posy <= chao){ 
-            velocidadeY = 0;
-            posy = chao;
-            noChao = true; 
-        }
-    }
-    
      private void moverGoomba() {
         float delta = Gdx.graphics.getDeltaTime(); 
              for (int i = 0; i < goombas.length; i++){
@@ -164,6 +117,4 @@ public class ObjetosDoJogo extends ApplicationAdapter {
             goombas[i].setPosition(goombaX[i], goombaY[i]);
         }
     }
-
-    
 }

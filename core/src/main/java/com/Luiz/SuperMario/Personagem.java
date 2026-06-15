@@ -1,20 +1,29 @@
 package com.Luiz.SuperMario;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell;
 import com.badlogic.gdx.math.Vector2;
 
 public class Personagem extends Sprite {
-    
+    private float mapWidth;
+    private float gravidade  = -1100f;
+    private float pulo = 380;
+    private float chao = 15f;
+    private boolean noChao = true;
+    private boolean olhandoParaDireita = true;
     private Vector2 velocidade = new Vector2();
-    private float velocidadeMov = 60 * 2, gravity = 60 * 1.8f;
+    private float velocidadeMov = 60 * 2;
     private TiledMapTileLayer coLayer;
+    Personagem personagem;
 
-    public Personagem(Sprite sprite, TiledMapTileLayer coLayer){ // usado o TiledMapTileLayer para pode acessar a posição de cada tile
+    public Personagem(Sprite sprite, TiledMapTileLayer coLayer, float mapWidth){ // usado o TiledMapTileLayer para pode acessar a posição de cada tile
         super(sprite);
         this.coLayer = coLayer;
+        this.mapWidth = mapWidth;
     }
 
     public void draw(SpriteBatch spriteBatch){
@@ -22,90 +31,142 @@ public class Personagem extends Sprite {
     } 
 
     public void update(float delta){
-        velocidade.y -= gravity * delta;
-
-        if(velocidade.y > velocidadeMov){
-            velocidade.y = velocidadeMov;
-        }else if(velocidade.y < velocidadeMov){
-            velocidade.y = -velocidadeMov;
-        }
-
-        float oldY = getY();
+        moverMario();
         float oldX = getX();
 
-        boolean colisaoX = false;
-        boolean conlisaoY = false;
-
-        setX(getX() + velocidade.x * delta);
-
-        int tileHeight_ = coLayer.getTileHeight();
-        int tileWidth_ = coLayer.getTileWidth();
-
-        if(velocidade.x < 0){
-            //Aqui está sendo visto se a aconteceu uma colisão no eixo x com alguma tile do canto superior esquerdo que tem a chave que foi definida (blocked)
-            colisaoX = coLayer.getCell((int)(getX() / tileWidth_), (int) (( getY() / getHeight()) + tileHeight_)).getTile().getProperties().containsKey("Blocked");
-
-            //Aqui está sendo visto se a aconteceu uma colisão no eixo x com algum tile do meio que tem a chave que foi definida (blocked)
-            if(!colisaoX){
-                colisaoX = coLayer.getCell((int)(getX() / tileWidth_), (int) (( getY() + getHeight() /2) / tileHeight_)).getTile().getProperties().containsKey("Blocked");
-            }
-            //Aqui está sendo visto se a aconteceu uma colisão no eixo x com alguma tile do canto inferior esquerdo que tem a chave que foi definida (blocked)
-            if(!colisaoX){
-                colisaoX = coLayer.getCell((int)(getX() / tileWidth_), (int) ( getY()/ tileHeight_)).getTile().getProperties().containsKey("Blocked");
-            }
-        }else if(velocidade.x > 0){
-            //aqui vai ser basicamente a mesma coisa dos testes anteriores
-            //a diferença é que lá era pra quando o mario se movesse para a esquerda, aqui no caso é para direita
-
-            //canto superior direito
-                colisaoX = coLayer.getCell((int)(getX() + getWidth() / tileWidth_), (int) (getY() + getHeight() / tileHeight_)).getTile().getProperties().containsKey("Blocked");
-            //tile do meio na direita
-            if(!colisaoX){
-                colisaoX = coLayer.getCell((int)(getX() + getWidth() / tileWidth_), (int) (getY() / tileHeight_ /2)).getTile().getProperties().containsKey("Blocked");
-            }
-            //canto inferior direito
-            if(!colisaoX){
-                colisaoX = coLayer.getCell((int)(getX() + getWidth()/ tileWidth_), (int) (getY() / tileHeight_)).getTile().getProperties().containsKey("Blocked");
-            }
-            //se ocorreu colisão no eixo x 
-            if(colisaoX){
-                setX(oldX);
-                velocidade.x = 0;
+        //simula gravidade, aumenta a velocidade do pulo 
+        velocidade.y += gravidade * delta;
+        float maxVelocidadeQueda = 400f;
+        if(velocidade.y > pulo){
+            velocidade.y = pulo;
+        }else if(velocidade.y < -maxVelocidadeQueda){
+            velocidade.y = -maxVelocidadeQueda;
         }
-        }
+
         setY(getY() + velocidade.y * delta);
 
+        if(getY() <= chao){ // "<=" pois depende do frame que irá pousar do mapa, ent qualquer valor que passar no chão será corrigido dnv :)
+            velocidade.y = 0;
+            setY(chao);
+            noChao = true; //isso permite pular dnv
+            }
+
+        boolean conlisaoY = false;
+
+        //subida
         if(velocidade.y > 0){
             //canto superior esquerdo do tile
-            conlisaoY = coLayer.getCell((int)(getX() / tileWidth_), (int) (getY() / tileHeight_)).getTile().getProperties().containsKey("Blocked");
+            conlisaoY = isCellBlocked(getX(),(getY() + getHeight()));
 
             //centro esquerdo do tile
             if(!conlisaoY){
-            conlisaoY = coLayer.getCell((int)(getX() + getWidth() / 2), (int) (getY() / tileHeight_)).getTile().getProperties().containsKey("Blocked");
+            conlisaoY = isCellBlocked((getX() + getWidth() / 2),getY() + getHeight());
             }
             //canto inferior esquerdo do tile
             if(!conlisaoY){
-            conlisaoY = coLayer.getCell((int)(getX() + getWidth() / tileWidth_), (int) (getY() / tileHeight_)).getTile().getProperties().containsKey("Blocked");
+            conlisaoY = isCellBlocked(getX() + getWidth(), getY() + getHeight());
             }
+            if(conlisaoY){
+            velocidade.y = 0;
+            int tileY = (int) (getY() / coLayer.getTileHeight());
+            setY(tileY * coLayer.getTileHeight() - getHeight());
+            }
+
+            //descida
         }else if(velocidade.y < 0){
             //canto superior esquerdo
-            conlisaoY = coLayer.getCell((int)(getX() / tileWidth_), (int) (getY() + getHeight() / tileHeight_)).getTile().getProperties().containsKey("Blocked");
+            conlisaoY = isCellBlocked(getX(), getY());
 
             //tile do meio
             if(!conlisaoY){
-                conlisaoY = coLayer.getCell((int)(getX() + getWidth() / tileWidth_), (int) (getY() + getWidth() / tileHeight_)).getTile().getProperties().containsKey("Blocked");
-
+                conlisaoY = isCellBlocked (getX() + getWidth() / 2, getY());
             }
             //canto inferior esquerdo
             if(!conlisaoY){
-                conlisaoY = coLayer.getCell((int)(getX() + getWidth()), (int) (getY() + getHeight())).getTile().getProperties().containsKey("Blocked");
+                conlisaoY = isCellBlocked(getX() + getWidth(), getY());
             }
-            //se ocorreu colisão no eixo x
+            //se ocorreu colisão no eixo y
             if(conlisaoY){
-                setY(oldY);
                 velocidade.y = 0;
+                noChao = true;
+
+                int tileY = (int) (getY() / coLayer.getTileHeight());
+   
+                setY((tileY + 1) * coLayer.getTileHeight());
         }
+    }
+    
+    setX(getX() + velocidade.x * delta);
+    boolean colisaoX = false;
+    //esquerda
+    if(velocidade.x < 0){
+        //Aqui está sendo visto se a aconteceu uma colisão no eixo x com alguma tile do canto superior esquerdo que tem a chave que foi definida (blocked)
+        colisaoX = isCellBlocked(getX(), getY() + getHeight());
+
+        //Aqui está sendo visto se a aconteceu uma colisão no eixo x com algum tile do meio que tem a chave que foi definida (blocked)
+        if(!colisaoX){
+            colisaoX = isCellBlocked(getX(), (getY() + getHeight() / 2));
+        }
+        //Aqui está sendo visto se a aconteceu uma colisão no eixo x com alguma tile do canto inferior esquerdo que tem a chave que foi definida (blocked)
+        if(!colisaoX){
+            colisaoX = isCellBlocked((getX()), (getY()));
+        }
+        if(colisaoX){
+            setX(oldX);
+            velocidade.x = 0;
+        }
+        //direita
+        }else if(velocidade.x > 0){
+        //aqui vai ser basicamente a mesma coisa dos testes anteriores
+        //a diferença é que lá era pra quando o mario se movesse para a esquerda, aqui no caso é para direita
+
+        //canto superior direito
+        colisaoX = isCellBlocked(getX() + getWidth(), getY() + getHeight());
+        //tile do meio na direita
+        if(!colisaoX){
+            colisaoX = isCellBlocked((getX() + getWidth()), (getY() + getHeight() /2));
+        }
+        //canto inferior direito
+        if(!colisaoX){
+            colisaoX = isCellBlocked((getX() + getWidth()), (getY()));
+        }
+        //se ocorreu colisão no eixo x 
+        if(colisaoX){
+            setX(oldX);
+            velocidade.x = 0;
+        }
+    }
+}
+    
+    private boolean isCellBlocked(float x, float y){
+        Cell cell = coLayer.getCell((int) (x / coLayer.getTileWidth()), (int)(y / coLayer.getTileHeight())); 
+        return cell != null && cell.getTile() != null && cell.getTile().getProperties().containsKey("Blocked");
+    }
+
+    private void moverMario() {
+        velocidade.x = 0;
+            if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+                velocidade.x = velocidadeMov;
+                if (!olhandoParaDireita) {
+                    flip(true, false);//função flip serve simplesmente para inverter a textura, é da biblioteca do Lib
+                    olhandoParaDireita = true;
+
+                }
+            }
+            if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+                velocidade.x = -velocidadeMov;
+                setX(Math.max(0, Math.min(getX(), mapWidth - 42)));
+            
+            if (olhandoParaDireita) {
+                flip(true, false);
+                olhandoParaDireita = false;
+            }
+
         }
 
+        if (Gdx.input.isKeyJustPressed(Input.Keys.UP) && noChao) {
+            velocidade.y = pulo;
+            noChao = false;
+        }
     }
 }
