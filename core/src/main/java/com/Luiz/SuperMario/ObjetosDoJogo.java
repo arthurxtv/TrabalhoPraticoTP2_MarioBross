@@ -1,4 +1,6 @@
 package com.Luiz.SuperMario;
+import java.util.ArrayList;
+
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -23,7 +25,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     Personagem personagem;
 
     private Texture texturaGoomba;
-    private Sprite[] goombas;
+    private ArrayList <Sprite> goombas; //mudei para arraylist para ter acesso a funções como por exemplo a de remover um elemento do array, coisa que o array normal não tem
 
     //placar de pontos
     private BitmapFont fonte; 
@@ -44,7 +46,6 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     private static final int GOOMBA_HEIGHT = 20;
     private final float[] goombaX = { 150f, 680f, 435f }; //final é que o valor não pode ser alterado quando inicializado o programa, isso evita bugs
     private final float[] goombaY = {   15f,   15f,   15f }; //final é que o valor não pode ser alterado quando inicializado o programa, isso evita bugs
-    private boolean[] goombaVivo = {true, true, true };
     private float[] goombaVelo = {40f, 40f, 40f};
     private final float areaDosGoomba[] = {150f, 100f, 85f};
     private final float[] goombaXInicial = { 150f, 680f, 435f };
@@ -74,11 +75,12 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
 
         texturaGoomba = new Texture("Goomba.png");
-        goombas = new Sprite[goombaX.length];
-        for (int i = 0; i < goombas.length; i++) {
-            goombas[i] = new Sprite(texturaGoomba);
-            goombas[i].setPosition(goombaX[i], goombaY[i]);
-            goombas[i].setSize(GOOMBA_WIDTH, GOOMBA_HEIGHT);
+        goombas = new ArrayList <Sprite>();
+        for (int i = 0; i < goombaX.length; i++) {
+            Sprite g = new Sprite(texturaGoomba);
+            g.setPosition(goombaX[i], goombaY[i]);
+            g.setSize(GOOMBA_WIDTH, GOOMBA_HEIGHT);
+            goombas.add(g);
         }
 
         fonte = new BitmapFont();
@@ -173,18 +175,33 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
      private void moverGoomba() {
         float delta = Gdx.graphics.getDeltaTime(); 
-             for (int i = 0; i < goombas.length; i++){
-
-                if(!goombaVivo[i]){
-                    continue;
-                } 
-
-            goombaX[i] += goombaVelo[i] * delta;
-
-            if(goombaX[i] > goombaXInicial[i] + areaDosGoomba[i] || goombaX[i] < goombaXInicial[i] - areaDosGoomba[i]){ //condição de inversão
+             for (int i = 0; i < goombas.size(); i++){
+                //tive que remover a varivale goombaVivo por conta da criação do arraylist
+                Sprite g = goombas.get(i);
+                float goombaX = g.getX() + goombaVelo[i] * delta;
+                if(goombaX > goombaXInicial[i] + areaDosGoomba[i] || goombaX < goombaXInicial[i] - areaDosGoomba[i]){ //condição de inversão
                 goombaVelo[i] = -goombaVelo[i]; //inverte a direção tropa
             }
-            goombas[i].setPosition(goombaX[i], goombaY[i]);
+
+            g.setPosition(goombaX, g.getY());
         }
+        //o for foi feito de trás pra frente para ter uma remoção segura, como ele começa olhando pro vetor do inicio pro fim
+        //pode acontecer de ser perdido a referencia do proximo elemento e dar erro, que foi o que aconteceu quando testei pela primeira vez
+            for(int i = goombas.size()-1; i >= 0; i--){
+                Sprite g = goombas.get(i);
+                if(colisaMeg(personagem.getX(), personagem.getY(), personagem.getHeight(), personagem.getWidth(), g.getX(), g.getY(), g.getHeight(), g.getWidth())){
+                    if(personagem.getY() > (g.getY() + g.getWidth())/2f){
+                        goombas.remove(i);
+                        //pontos para caso ocorra esta colisão
+                        pontos += 100;
+                    }
+                }
+            }
+        }
+    private boolean colisaMeg(float marioX, float marioY, float marioHeigth, float marioWidth, float inimigoX, float inimigoY, float inimigoHeigth, float inimigoWidth){
+        if(marioX + marioWidth > inimigoX && marioX < inimigoX + inimigoWidth && marioY + marioWidth > inimigoY && marioY < inimigoY + inimigoHeigth){
+            return true;
+        }
+        return false;
     }
 }
