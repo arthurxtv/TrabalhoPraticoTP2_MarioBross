@@ -34,6 +34,11 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     private BitmapFont timer;
     private float tempo = 0f; 
     private OrthographicCamera cameraTimer;
+
+    //texto do mundo atual
+    private BitmapFont mundo;
+    private String numeroDoMundo = "1 - 1"; 
+    private OrthographicCamera cameraDoMundo;
     
     private static final int GOOMBA_WIDTH  = 20;
     private static final int GOOMBA_HEIGHT = 20;
@@ -89,6 +94,14 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         
         cameraTimer = new OrthographicCamera();
         cameraTimer.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
+        //nova camera para o mundo atual 
+        cameraDoMundo = new OrthographicCamera();
+        cameraDoMundo.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        //desenhar o texto 
+        mundo = new BitmapFont();
+        mundo.setColor(Color.WHITE);
+        mundo.getData().setScale(1.5f);
        
     }
 
@@ -111,6 +124,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         //resolve o problema de maximizar a tela, tava dando pau
         cameraFixa.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         cameraTimer.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        cameraDoMundo.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight()); //mesmo esquema
 
         mapRenderer.setView(camera);
         mapRenderer.render();
@@ -137,6 +151,12 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         batch.begin();
         timer.draw(batch, "TEMPO\n" + (int)tempo, Gdx.graphics.getWidth() / 2f - 50, Gdx.graphics.getHeight() - 20);
         batch.end();
+
+        //para o mundo
+        batch.setProjectionMatrix(cameraDoMundo.combined);
+        batch.begin();
+        mundo.draw(batch, "MUNDO\n" + numeroDoMundo, Gdx.graphics.getWidth() - 100, Gdx.graphics.getHeight() - 20); 
+        batch.end();
     }
 
     @Override
@@ -145,8 +165,10 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         TexturaMario.dispose();
         texturaGoomba.dispose();
         map.dispose();
+        
         fonte.dispose(); 
         timer.dispose();
+        mundo.dispose();
     }
 
      private void moverGoomba() {
