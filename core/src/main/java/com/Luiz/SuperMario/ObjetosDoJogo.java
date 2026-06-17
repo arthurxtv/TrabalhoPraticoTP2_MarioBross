@@ -10,6 +10,7 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
+
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -49,6 +50,9 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     private float[] goombaVelo = {40f, 40f, 40f};
     private final float areaDosGoomba[] = {150f, 100f, 85f};
     private final float[] goombaXInicial = { 150f, 680f, 435f };
+
+    //para musica
+    private GerenciadorMusica musica;
     
     OrthographicCamera camera;
     float mapWidth;
@@ -104,6 +108,10 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         mundo = new BitmapFont();
         mundo.setColor(Color.WHITE);
         mundo.getData().setScale(1.5f);
+
+        //colocar a musica do fundo
+        musica = new GerenciadorMusica("MusicaFundo.mp3");
+        musica.tocar();
        
     }
 
@@ -171,6 +179,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         fonte.dispose(); 
         timer.dispose();
         mundo.dispose();
+
+        musica.dispose();
     }
 
      private void moverGoomba() {
