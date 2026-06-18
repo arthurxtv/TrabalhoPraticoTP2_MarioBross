@@ -18,6 +18,7 @@ public class Personagem extends Sprite {
     private Vector2 velocidade = new Vector2();
     private float velocidadeMov = 60 * 2;
     private TiledMapTileLayer coLayer;
+    private int vidasMario = 3;
     Personagem personagem;
 
     public Personagem(Sprite sprite, TiledMapTileLayer coLayer, float mapWidth){ // usado o TiledMapTileLayer para pode acessar a posição de cada tile
@@ -169,4 +170,23 @@ public class Personagem extends Sprite {
             noChao = false;
         }
     }
+
+    public void tomarDano(){
+        if(vidasMario > 0){
+            vidasMario --;
+            this.setPosition(50, 15);
+        }
+        else{
+            // aqui vai ser colocada a janela de game over
+            vidasMario = 3;
+        }
+    }
+
+    public int getVidasMario() {
+        return vidasMario;
+    }
+
+    public void setVidasMario(int vidasMario) {
+        this.vidasMario = vidasMario;
+    }    
 }

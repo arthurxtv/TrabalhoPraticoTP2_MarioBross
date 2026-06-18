@@ -167,6 +167,12 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         batch.begin();
         mundo.draw(batch, "MUNDO\n" + numeroDoMundo, Gdx.graphics.getWidth() - 100, Gdx.graphics.getHeight() - 20); 
         batch.end();
+
+        //para as vidas
+        batch.setProjectionMatrix(cameraFixa.combined);
+        batch.begin();
+        fonte.draw(batch, "VIDAS\n" + personagem.getVidasMario(), Gdx.graphics.getWidth() /2f - 50 ,Gdx.graphics.getHeight() - 80);
+        batch.end();
     }
 
     @Override
@@ -204,6 +210,9 @@ public class ObjetosDoJogo extends ApplicationAdapter {
                         goombas.remove(i);
                         //pontos para caso ocorra esta colisão
                         pontos += 100;
+                    }
+                    else{
+                        personagem.tomarDano();
                     }
                 }
             }
