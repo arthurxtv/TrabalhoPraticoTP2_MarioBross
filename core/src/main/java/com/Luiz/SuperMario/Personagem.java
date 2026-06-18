@@ -61,16 +61,20 @@ public class Personagem extends Sprite {
 
             //centro esquerdo do tile
             if(!conlisaoY){
-            conlisaoY = isCellBlocked((getX() + getWidth() / 2),getY() + getHeight());
+                conlisaoY = isCellBlocked((getX() + getWidth() / 2),getY() + getHeight());
             }
             //canto inferior esquerdo do tile
             if(!conlisaoY){
-            conlisaoY = isCellBlocked(getX() + getWidth(), getY() + getHeight());
+                conlisaoY = isCellBlocked(getX() + getWidth(), getY() + getHeight());
             }
-            if(conlisaoY){
-            velocidade.y = 0;
-            int tileY = (int) (getY() / coLayer.getTileHeight());
-            setY(tileY * coLayer.getTileHeight() - getHeight());
+            if (conlisaoY) {
+                // Corrige o bug do mário n ter animação de descida ao bater em bloco especial.
+                //Desce suavemente
+                velocidade.y = -50f; 
+                
+                // Reposiciona o Mario exatamente 1px embaixo do bloco
+                int tileY = (int) ((getY() + getHeight()) / coLayer.getTileHeight());
+                setY(tileY * coLayer.getTileHeight() - getHeight() - 1);
             }
 
             //descida
