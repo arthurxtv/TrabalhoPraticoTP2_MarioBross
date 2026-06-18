@@ -12,7 +12,7 @@ public class Personagem extends Sprite {
     private float mapWidth;
     private float gravidade  = -1100f;
     private float pulo = 380;
-    private float chao = 15f;
+    private float chao = 31f;
     private boolean noChao = true;
     private boolean olhandoParaDireita = true;
     private Vector2 velocidade = new Vector2();

@@ -74,9 +74,9 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         goombas = new ArrayList<>();
         
         // Adiciona os Goomba com suas configurações originais (X, Y, Raio de movimento)
-        goombas.add(new Goomba(texturaGoomba, 150f, 15f, 150f));
-        goombas.add(new Goomba(texturaGoomba, 680f, 15f, 100f));
-        goombas.add(new Goomba(texturaGoomba, 435f, 15f, 85f));
+        goombas.add(new Goomba(texturaGoomba, 150f, 31f, 150f));
+        goombas.add(new Goomba(texturaGoomba, 680f, 31f, 100f));
+        goombas.add(new Goomba(texturaGoomba, 435f, 31f, 85f));
 
         fonte = new BitmapFont();
         fonte.setColor(Color.WHITE);
