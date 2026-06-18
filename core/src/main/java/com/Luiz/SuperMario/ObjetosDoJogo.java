@@ -2,20 +2,19 @@ package com.Luiz.SuperMario;
 import java.util.ArrayList;
 
 import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
-import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
-import com.badlogic.gdx.utils.ScreenUtils;
-
-import com.badlogic.gdx.graphics.g2d.Sprite;
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.g2d.BitmapFont; //desenhar texto, pesquisar
-import com.badlogic.gdx.graphics.Color; //novo import para definir cor do texto, pesquisar
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer; //desenhar texto, pesquisar
+import com.badlogic.gdx.utils.ScreenUtils; //novo import para definir cor do texto, pesquisar
 
 public class ObjetosDoJogo extends ApplicationAdapter {
     TiledMap map;
@@ -26,7 +25,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     Personagem personagem;
 
     private Texture texturaGoomba;
-    private ArrayList <Sprite> goombas; //mudei para arraylist para ter acesso a funções como por exemplo a de remover um elemento do array, coisa que o array normal não tem
+    private ArrayList<Goomba> goombas; //mudei para arraylist para ter acesso a funções como por exemplo a de remover um elemento do array, coisa que o array normal não tem
 
     //placar de pontos
     private BitmapFont fonte; 
@@ -42,14 +41,6 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     private BitmapFont mundo;
     private String numeroDoMundo = "1 - 1"; 
     private OrthographicCamera cameraDoMundo;
-    
-    private static final int GOOMBA_WIDTH  = 20;
-    private static final int GOOMBA_HEIGHT = 20;
-    private final float[] goombaX = { 150f, 680f, 435f }; //final é que o valor não pode ser alterado quando inicializado o programa, isso evita bugs
-    private final float[] goombaY = {   15f,   15f,   15f }; //final é que o valor não pode ser alterado quando inicializado o programa, isso evita bugs
-    private float[] goombaVelo = {40f, 40f, 40f};
-    private final float areaDosGoomba[] = {150f, 100f, 85f};
-    private final float[] goombaXInicial = { 150f, 680f, 435f };
 
     //para musica
     private GerenciadorMusica musica;
@@ -78,14 +69,14 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
 
+        // vai inicializar a lista dos Goombas usando a nova classe agora
         texturaGoomba = new Texture("Goomba.png");
-        goombas = new ArrayList <Sprite>();
-        for (int i = 0; i < goombaX.length; i++) {
-            Sprite g = new Sprite(texturaGoomba);
-            g.setPosition(goombaX[i], goombaY[i]);
-            g.setSize(GOOMBA_WIDTH, GOOMBA_HEIGHT);
-            goombas.add(g);
-        }
+        goombas = new ArrayList<>();
+        
+        // Adiciona os Goomba com suas configurações originais (X, Y, Raio de movimento)
+        goombas.add(new Goomba(texturaGoomba, 150f, 15f, 150f));
+        goombas.add(new Goomba(texturaGoomba, 680f, 15f, 100f));
+        goombas.add(new Goomba(texturaGoomba, 435f, 15f, 85f));
 
         fonte = new BitmapFont();
         fonte.setColor(Color.WHITE);
@@ -144,7 +135,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         personagem.draw(batch);
 
         
-        for (Sprite g : goombas) {
+        for (Goomba g : goombas) {
             g.draw(batch);
         }
         
@@ -191,36 +182,30 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
      private void moverGoomba() {
         float delta = Gdx.graphics.getDeltaTime(); 
-             for (int i = 0; i < goombas.size(); i++){
-                //tive que remover a varivale goombaVivo por conta da criação do arraylist
-                Sprite g = goombas.get(i);
-                float goombaX = g.getX() + goombaVelo[i] * delta;
-                if(goombaX > goombaXInicial[i] + areaDosGoomba[i] || goombaX < goombaXInicial[i] - areaDosGoomba[i]){ //condição de inversão
-                goombaVelo[i] = -goombaVelo[i]; //inverte a direção tropa
-            }
-
-            g.setPosition(goombaX, g.getY());
+        
+        // Atualiza as posições dos goombas
+        for (Goomba g : goombas) {
+            g.update(delta);
         }
         //o for foi feito de trás pra frente para ter uma remoção segura, como ele começa olhando pro vetor do inicio pro fim
         //pode acontecer de ser perdido a referencia do proximo elemento e dar erro, que foi o que aconteceu quando testei pela primeira vez
-            for(int i = goombas.size()-1; i >= 0; i--){
-                Sprite g = goombas.get(i);
-                if(colisaMeg(personagem.getX(), personagem.getY(), personagem.getHeight(), personagem.getWidth(), g.getX(), g.getY(), g.getHeight(), g.getWidth())){
-                    if(personagem.getY() > (g.getY() + g.getWidth())/2f){
-                        goombas.remove(i);
-                        //pontos para caso ocorra esta colisão
-                        pontos += 100;
-                    }
-                    else{
-                        personagem.tomarDano();
-                    }
+        for (int i = goombas.size() - 1; i >= 0; i--) {
+            Goomba g = goombas.get(i);
+            
+            if (colisaMeg(personagem.getX(), personagem.getY(), personagem.getHeight(), personagem.getWidth(), 
+                         g.getX(), g.getY(), g.getHeight(), g.getWidth())) {
+                
+                // Se o Mario estiver acima da metade do Goomba, mario pisa nele e ganha pts
+                if (personagem.getY() > (g.getY() + g.getWidth()) / 2f) {
+                    goombas.remove(i);
+                    pontos += 100; // + pontos
+                } else {
+                    personagem.tomarDano(); // Mario toma dano
                 }
             }
         }
+    }
     private boolean colisaMeg(float marioX, float marioY, float marioHeigth, float marioWidth, float inimigoX, float inimigoY, float inimigoHeigth, float inimigoWidth){
-        if(marioX + marioWidth > inimigoX && marioX < inimigoX + inimigoWidth && marioY + marioWidth > inimigoY && marioY < inimigoY + inimigoHeigth){
-            return true;
-        }
-        return false;
+        return marioX + marioWidth > inimigoX && marioX < inimigoX + inimigoWidth && marioY + marioWidth > inimigoY && marioY < inimigoY + inimigoHeigth;
     }
 }
