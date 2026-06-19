@@ -19,11 +19,13 @@ public class Personagem extends Sprite {
     private TiledMapTileLayer coLayer;
     private int vidasMario = 3;
     Personagem personagem;
+    ObjetosDoJogo objetosDoJogo;
 
-    public Personagem(Sprite sprite, TiledMapTileLayer coLayer, float mapWidth){ // usado o TiledMapTileLayer para pode acessar a posição de cada tile
+    public Personagem(Sprite sprite, TiledMapTileLayer coLayer, float mapWidth, ObjetosDoJogo objetosDoJogo){ // usado o TiledMapTileLayer para pode acessar a posição de cada tile
         super(sprite);
         this.coLayer = coLayer;
         this.mapWidth = mapWidth;
+        this.objetosDoJogo = objetosDoJogo;
     }
 
     public void draw(SpriteBatch spriteBatch){
@@ -169,15 +171,24 @@ public class Personagem extends Sprite {
         }
     }
 
-    public void tomarDano(){
+    public boolean tomarDano(){
         if(vidasMario > 0){
             vidasMario --;
             this.setPosition(50, 15);
+            return false;
         }
         else{
-            // aqui vai ser colocada a janela de game over
-            vidasMario = 3;
+            return vidasMario <= 0;
         }
+    }
+
+    public boolean Morreu(){
+        if(vidasMario <= 0){
+            objetosDoJogo.setPontos(0);
+            objetosDoJogo.setTempo(0f);
+            return true;
+        }
+        return false;
     }
 
     public int getVidasMario() {

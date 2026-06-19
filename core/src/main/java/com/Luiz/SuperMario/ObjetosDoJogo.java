@@ -50,6 +50,14 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     float halfW;
     float halfH;
 
+    GameOver telaGameOver;
+    
+    //foi criado essas variaveis para ter um controle do estado do jogo para saber quando chamar a janela de gameover
+    private static final int jogando = 0;
+    private static final int gameover = 1;
+    private int estadoAtual = jogando;
+
+
     private GerenciadorColisao gerenciadorColisao;
 
     @Override
@@ -65,7 +73,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         mapWidth = tileWidth * mapTilesX;
         
         TexturaMario = new Texture("Mario85.png");
-        personagem = new Personagem(new Sprite(TexturaMario), (TiledMapTileLayer) map.getLayers().get(0), mapWidth);
+        personagem = new Personagem(new Sprite(TexturaMario), (TiledMapTileLayer) map.getLayers().get(0), mapWidth, this);
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -105,9 +113,11 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         //colocar a musica do fundo
         musica = new GerenciadorMusica("MusicaFundo.mp3");
         musica.tocar();
-       
+        
+        telaGameOver = new GameOver(null, this);
+
         TiledMapTileLayer camadaColisao = (TiledMapTileLayer) map.getLayers().get(0);
-        gerenciadorColisao = new GerenciadorColisao(camadaColisao);
+        gerenciadorColisao = new GerenciadorColisao(camadaColisao, musica, telaGameOver, this);
     }
 
     // MÉTODO PROVISÓRIAMENTE AQUI - ATÉ CRIAR A CLASSE DO HUD
@@ -117,6 +127,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
     @Override
     public void render() {
+        if(estadoAtual == jogando){
         float contar = Gdx.graphics.getDeltaTime(); //pegar o tempo decorrido
         tempo += contar; //ir contando
 
@@ -179,6 +190,10 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         batch.begin();
         fonte.draw(batch, "VIDAS\n" + personagem.getVidasMario(), Gdx.graphics.getWidth() /2f - 50 ,Gdx.graphics.getHeight() - 80);
         batch.end();
+        }
+        else if(estadoAtual == gameover){
+            telaGameOver.render(Gdx.graphics.getDeltaTime());
+        }
     }
 
     @Override
@@ -194,5 +209,48 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
         musica.dispose();
     }
+    public int getPontos() {
+        return pontos;
+    }
 
+    public void setPontos(int pontos) {
+        this.pontos = pontos;
+    }
+
+    public float getTempo() {
+        return tempo;
+    }
+
+    public void setTempo(float tempo) {
+        this.tempo = tempo;
+    }
+
+    //quando tiver o clique esse metodo vai ser chamado e tudo do jogo será reiniciado
+    public void reiniciarjogo(){
+        pontos = 0;
+        tempo = 0f;
+
+        personagem.setVidasMario(3);
+        personagem.setPosition(0, 15);
+
+        goombas.clear();
+        for(int i = 0; i< 3; i++){
+            float posx = 150 + (i*300);
+            goombas.add(new Goomba(texturaGoomba, posx, 31f, 100));
+        }
+        musica.tocar();
+
+        //mudança do estado para a proxima vez que o personagem morrer  
+        estadoAtual = jogando;
+    }
+
+    public int getEstadoAtual() {
+        return estadoAtual;
+    }
+
+    public void setEstadoAtual(int estadoAtual) {
+        this.estadoAtual = estadoAtual;
+    }
+
+    
 }

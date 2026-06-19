@@ -6,9 +6,19 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell;
 
 public class GerenciadorColisao {
+    //para musica
+    private GerenciadorMusica musica;
 
-    public GerenciadorColisao(TiledMapTileLayer coLayer) {
+    //tela de gameover
+    private GameOver gameOver;
+
+    private ObjetosDoJogo objetosDoJogo;
+
+    public GerenciadorColisao(TiledMapTileLayer coLayer, GerenciadorMusica musica, GameOver gameOver, ObjetosDoJogo objetosDoJogo) {
         this.coLayer = coLayer;
+        this.musica = musica;
+        this.gameOver = gameOver;
+        this.objetosDoJogo = objetosDoJogo;
     }
 
     private final TiledMapTileLayer coLayer;
@@ -35,8 +45,14 @@ public class GerenciadorColisao {
                 if (personagem.getY() > (g.getY() + g.getWidth()) / 1.5f) {
                     goombas.remove(i);
                     jogo.adicionarPontos(100);
-                } else {
-                    personagem.tomarDano(); // Mario toma dano
+                }
+                else {
+                    personagem.tomarDano();
+                    if(personagem.Morreu()){
+                        musica.parar();
+                        objetosDoJogo.setEstadoAtual(1);
+                        gameOver.show();
+                    }
                 }
             }
         }
