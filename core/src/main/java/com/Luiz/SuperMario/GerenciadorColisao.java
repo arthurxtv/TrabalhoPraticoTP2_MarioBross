@@ -12,6 +12,7 @@ public class GerenciadorColisao {
     }
 
     private final TiledMapTileLayer coLayer;
+    private GerenciadorMusica somMorteGoomba;
 
     public boolean isCellBlocked(float x, float y) {
         if (coLayer == null) {
@@ -34,6 +35,10 @@ public class GerenciadorColisao {
                 // Se o Mario estiver acima da metade do Goomba, mario pisa nele e ganha pts
                 if (personagem.getY() > (g.getY() + g.getWidth()) / 1.5f) {
                     goombas.remove(i);
+                    //grito do michael kkkk
+                    somMorteGoomba = new GerenciadorMusica("michael.mp3");
+                    somMorteGoomba.tocar(2f);
+
                     jogo.adicionarPontos(100);
                 } else {
                     personagem.tomarDano(); // Mario toma dano

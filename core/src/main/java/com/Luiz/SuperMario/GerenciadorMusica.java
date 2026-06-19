@@ -2,6 +2,7 @@ package com.Luiz.SuperMario;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.utils.Timer;
 
 public class GerenciadorMusica {
 
@@ -12,8 +13,20 @@ public class GerenciadorMusica {
     }
 
     public void tocar() {
-        musica.setLooping(true); // repete infinitamente até acabar a aplicação 
+        musica.setLooping(true);
         musica.play();
+    }
+
+    public void tocar(float segundos) {
+        musica.setLooping(false);
+        musica.play();
+
+        Timer.schedule(new Timer.Task() {
+            @Override
+            public void run() {
+                musica.stop();
+            }
+        }, segundos);
     }
 
     public void pausar() {
@@ -25,7 +38,7 @@ public class GerenciadorMusica {
     }
 
     public void setVolume(float volume) {
-        musica.setVolume(volume); // 0.0 a 1.0
+        musica.setVolume(volume);
     }
 
     public void dispose() {
