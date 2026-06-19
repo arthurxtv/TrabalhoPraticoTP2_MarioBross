@@ -10,7 +10,7 @@ import com.badlogic.gdx.math.Vector2;
 public class Personagem extends Sprite {
     private float mapWidth;
     private float gravidade  = -1100f;
-    private float pulo = 380;
+    private float pulo = 430;
     private float chao = 31f;
     private boolean noChao = true;
     private boolean olhandoParaDireita = true;
