@@ -1,0 +1,51 @@
+package com.Luiz.SuperMario;
+
+import java.util.ArrayList;
+
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell;
+
+public class GerenciadorColisao {
+
+    public GerenciadorColisao(TiledMapTileLayer coLayer) {
+        this.coLayer = coLayer;
+    }
+
+    private final TiledMapTileLayer coLayer;
+
+    public boolean isCellBlocked(float x, float y) {
+        if (coLayer == null) {
+            return false;
+        }
+
+        Cell cell = coLayer.getCell((int) (x / coLayer.getTileWidth()), (int) (y / coLayer.getTileHeight()));
+        return cell != null && cell.getTile() != null && cell.getTile().getProperties().containsKey("Blocked");
+    }
+
+    public void verificarColisaoInimigos(Personagem personagem, ArrayList<Goomba> goombas, ObjetosDoJogo jogo) {
+        //o for foi feito de trás pra frente para ter uma remoção segura, como ele começa olhando pro vetor do inicio pro fim
+        //pode acontecer de ser perdido a referencia do proximo elemento e dar erro, que foi o que aconteceu quando testei pela primeira vez
+        for (int i = goombas.size() - 1; i >= 0; i--) {
+            Goomba g = goombas.get(i);
+
+            if (colisaMeg(personagem.getX(), personagem.getY(), personagem.getWidth(), personagem.getHeight(),
+                g.getX(), g.getY(), g.getWidth(), g.getHeight())) {
+
+                // Se o Mario estiver acima da metade do Goomba, mario pisa nele e ganha pts
+                if (personagem.getY() > (g.getY() + g.getWidth()) / 1.5f) {
+                    goombas.remove(i);
+                    jogo.adicionarPontos(100);
+                } else {
+                    personagem.tomarDano(); // Mario toma dano
+                }
+            }
+        }
+    }
+
+    private boolean colisaMeg(float marioX, float marioY, float marioWidth, float marioHeight, float inimigoX, float inimigoY, float inimigoWidth, float inimigoHeight) {
+    return marioX + marioWidth > inimigoX && 
+           marioX < inimigoX + inimigoWidth && 
+           marioY + marioHeight > inimigoY && 
+           marioY < inimigoY + inimigoHeight;
+}
+}

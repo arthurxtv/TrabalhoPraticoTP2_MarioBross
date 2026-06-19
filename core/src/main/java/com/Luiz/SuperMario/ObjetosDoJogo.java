@@ -50,6 +50,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     float halfW;
     float halfH;
 
+    private GerenciadorColisao gerenciadorColisao;
+
     @Override
     public void create() {
         batch = new SpriteBatch(); 
@@ -104,6 +106,13 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         musica = new GerenciadorMusica("MusicaFundo.mp3");
         musica.tocar();
        
+        TiledMapTileLayer camadaColisao = (TiledMapTileLayer) map.getLayers().get(0);
+        gerenciadorColisao = new GerenciadorColisao(camadaColisao);
+    }
+
+    // MÉTODO PROVISÓRIAMENTE AQUI - ATÉ CRIAR A CLASSE DO HUD
+    public void adicionarPontos(int quantidade) {
+        this.pontos += quantidade;
     }
 
     @Override
@@ -111,8 +120,14 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         float contar = Gdx.graphics.getDeltaTime(); //pegar o tempo decorrido
         tempo += contar; //ir contando
 
-        personagem.update(Gdx.graphics.getDeltaTime());
-        this.moverGoomba();
+        personagem.update(Gdx.graphics.getDeltaTime(), gerenciadorColisao);
+
+        for (Goomba g : goombas) {
+            g.update(Gdx.graphics.getDeltaTime());
+        }
+
+        gerenciadorColisao.verificarColisaoInimigos(personagem, goombas, this);
+
         ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
 
         halfW = camera.viewportWidth / 2;
@@ -180,32 +195,4 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         musica.dispose();
     }
 
-     private void moverGoomba() {
-        float delta = Gdx.graphics.getDeltaTime(); 
-        
-        // Atualiza as posições dos goombas
-        for (Goomba g : goombas) {
-            g.update(delta);
-        }
-        //o for foi feito de trás pra frente para ter uma remoção segura, como ele começa olhando pro vetor do inicio pro fim
-        //pode acontecer de ser perdido a referencia do proximo elemento e dar erro, que foi o que aconteceu quando testei pela primeira vez
-        for (int i = goombas.size() - 1; i >= 0; i--) {
-            Goomba g = goombas.get(i);
-            
-            if (colisaMeg(personagem.getX(), personagem.getY(), personagem.getHeight(), personagem.getWidth(), 
-                         g.getX(), g.getY(), g.getHeight(), g.getWidth())) {
-                
-                // Se o Mario estiver acima da metade do Goomba, mario pisa nele e ganha pts
-                if (personagem.getY() > (g.getY() + g.getWidth()) / 2f) {
-                    goombas.remove(i);
-                    pontos += 100; // + pontos
-                } else {
-                    personagem.tomarDano(); // Mario toma dano
-                }
-            }
-        }
-    }
-    private boolean colisaMeg(float marioX, float marioY, float marioHeigth, float marioWidth, float inimigoX, float inimigoY, float inimigoHeigth, float inimigoWidth){
-        return marioX + marioWidth > inimigoX && marioX < inimigoX + inimigoWidth && marioY + marioWidth > inimigoY && marioY < inimigoY + inimigoHeigth;
-    }
 }

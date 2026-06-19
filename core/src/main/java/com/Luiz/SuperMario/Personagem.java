@@ -5,7 +5,6 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
-import com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell;
 import com.badlogic.gdx.math.Vector2;
 
 public class Personagem extends Sprite {
@@ -31,7 +30,7 @@ public class Personagem extends Sprite {
         super.draw(spriteBatch);
     } 
 
-    public void update(float delta){
+    public void update(float delta, GerenciadorColisao gerenciador){
         moverMario();
         float oldX = getX();
 
@@ -57,15 +56,15 @@ public class Personagem extends Sprite {
         //subida
         if(velocidade.y > 0){
             //canto superior esquerdo do tile
-            conlisaoY = isCellBlocked(getX(),(getY() + getHeight()));
+            conlisaoY = gerenciador.isCellBlocked(getX(),(getY() + getHeight()));
 
             //centro esquerdo do tile
             if(!conlisaoY){
-                conlisaoY = isCellBlocked((getX() + getWidth() / 2),getY() + getHeight());
+                conlisaoY = gerenciador.isCellBlocked((getX() + getWidth() / 2),getY() + getHeight());
             }
             //canto inferior esquerdo do tile
             if(!conlisaoY){
-                conlisaoY = isCellBlocked(getX() + getWidth(), getY() + getHeight());
+                conlisaoY = gerenciador.isCellBlocked(getX() + getWidth(), getY() + getHeight());
             }
             if (conlisaoY) {
                 // Corrige o bug do mário n ter animação de descida ao bater em bloco especial.
@@ -80,15 +79,15 @@ public class Personagem extends Sprite {
             //descida
         }else if(velocidade.y < 0){
             //canto superior esquerdo
-            conlisaoY = isCellBlocked(getX(), getY());
+            conlisaoY = gerenciador.isCellBlocked(getX(), getY());
 
             //tile do meio
             if(!conlisaoY){
-                conlisaoY = isCellBlocked (getX() + getWidth() / 2, getY());
+                conlisaoY = gerenciador.isCellBlocked (getX() + getWidth() / 2, getY());
             }
             //canto inferior esquerdo
             if(!conlisaoY){
-                conlisaoY = isCellBlocked(getX() + getWidth(), getY());
+                conlisaoY = gerenciador.isCellBlocked(getX() + getWidth(), getY());
             }
             //se ocorreu colisão no eixo y
             if(conlisaoY){
@@ -106,15 +105,15 @@ public class Personagem extends Sprite {
     //esquerda
     if(velocidade.x < 0){
         //Aqui está sendo visto se a aconteceu uma colisão no eixo x com alguma tile do canto superior esquerdo que tem a chave que foi definida (blocked)
-        colisaoX = isCellBlocked(getX(), getY() + getHeight());
+        colisaoX = gerenciador.isCellBlocked(getX(), getY() + getHeight());
 
         //Aqui está sendo visto se a aconteceu uma colisão no eixo x com algum tile do meio que tem a chave que foi definida (blocked)
         if(!colisaoX){
-            colisaoX = isCellBlocked(getX(), (getY() + getHeight() / 2));
+            colisaoX = gerenciador.isCellBlocked(getX(), (getY() + getHeight() / 2));
         }
         //Aqui está sendo visto se a aconteceu uma colisão no eixo x com alguma tile do canto inferior esquerdo que tem a chave que foi definida (blocked)
         if(!colisaoX){
-            colisaoX = isCellBlocked((getX()), (getY()));
+            colisaoX = gerenciador.isCellBlocked((getX()), (getY()));
         }
         if(colisaoX){
             setX(oldX);
@@ -126,14 +125,14 @@ public class Personagem extends Sprite {
         //a diferença é que lá era pra quando o mario se movesse para a esquerda, aqui no caso é para direita
 
         //canto superior direito
-        colisaoX = isCellBlocked(getX() + getWidth(), getY() + getHeight());
+        colisaoX = gerenciador.isCellBlocked(getX() + getWidth(), getY() + getHeight());
         //tile do meio na direita
         if(!colisaoX){
-            colisaoX = isCellBlocked((getX() + getWidth()), (getY() + getHeight() /2));
+            colisaoX = gerenciador.isCellBlocked((getX() + getWidth()), (getY() + getHeight() /2));
         }
         //canto inferior direito
         if(!colisaoX){
-            colisaoX = isCellBlocked((getX() + getWidth()), (getY()));
+            colisaoX = gerenciador.isCellBlocked((getX() + getWidth()), (getY()));
         }
         //se ocorreu colisão no eixo x 
         if(colisaoX){
@@ -142,11 +141,6 @@ public class Personagem extends Sprite {
         }
     }
 }
-    
-    private boolean isCellBlocked(float x, float y){
-        Cell cell = coLayer.getCell((int) (x / coLayer.getTileWidth()), (int)(y / coLayer.getTileHeight())); 
-        return cell != null && cell.getTile() != null && cell.getTile().getProperties().containsKey("Blocked");
-    }
 
     private void moverMario() {
         velocidade.x = 0;
