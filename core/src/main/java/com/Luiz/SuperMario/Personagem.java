@@ -175,10 +175,10 @@ public class Personagem extends Sprite {
         if(vidasMario > 0){
             vidasMario --;
             this.setPosition(50, 15);
-            return false;
+            return true;
         }
         else{
-            return vidasMario <= 0;
+            return false;
         }
     }
 

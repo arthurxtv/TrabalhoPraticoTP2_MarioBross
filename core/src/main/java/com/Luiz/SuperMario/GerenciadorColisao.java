@@ -4,6 +4,8 @@ import java.util.ArrayList;
 
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
 
 public class GerenciadorColisao {
     //para musica
@@ -19,10 +21,14 @@ public class GerenciadorColisao {
         this.musica = musica;
         this.gameOver = gameOver;
         this.objetosDoJogo = objetosDoJogo;
+
+        somMorteGoomba = Gdx.audio.newSound(Gdx.files.internal("michael.mp3"));
+        somDano = Gdx.audio.newSound(Gdx.files.internal("hihi.mp3"));
     }
 
     private final TiledMapTileLayer coLayer;
-    private GerenciadorMusica somMorteGoomba;
+    private Sound somMorteGoomba;
+    private Sound somDano;
 
     public boolean isCellBlocked(float x, float y) {
         if (coLayer == null) {
@@ -46,13 +52,15 @@ public class GerenciadorColisao {
                 if (personagem.getY() > (g.getY() + g.getWidth()) / 1.5f) {
                     goombas.remove(i);
                     //grito do michael kkkk
-                    somMorteGoomba = new GerenciadorMusica("michael.mp3");
-                    somMorteGoomba.tocar(2f);
+                    somMorteGoomba.play(1f);
 
                     jogo.adicionarPontos(100);
                 }
                 else {
-                    personagem.tomarDano();
+                    boolean tomouDano = personagem.tomarDano();
+                    if(tomouDano){
+                        somDano.play(1f);
+                    }
                     if(personagem.Morreu()){
                         musica.parar();
                         objetosDoJogo.setEstadoAtual(1);

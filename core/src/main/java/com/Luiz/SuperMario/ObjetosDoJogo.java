@@ -44,6 +44,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
     //para musica
     private GerenciadorMusica musica;
+    private GerenciadorMusica somMorteMario;
     
     OrthographicCamera camera;
     float mapWidth;
@@ -113,6 +114,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         //colocar a musica do fundo
         musica = new GerenciadorMusica("MusicaFundo.mp3");
         musica.tocar();
+
+        somMorteMario = new GerenciadorMusica("espera-eu-chegar.mp3");
         
         telaGameOver = new GameOver(null, this);
 
@@ -208,6 +211,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         mundo.dispose();
 
         musica.dispose();
+        somMorteMario.dispose();
     }
     public int getPontos() {
         return pontos;
@@ -238,6 +242,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
             float posx = 150 + (i*300);
             goombas.add(new Goomba(texturaGoomba, posx, 31f, 100));
         }
+        somMorteMario.parar();
         musica.tocar();
 
         //mudança do estado para a proxima vez que o personagem morrer  
@@ -249,6 +254,9 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     }
 
     public void setEstadoAtual(int estadoAtual) {
+        if (this.estadoAtual != gameover && estadoAtual == gameover) { //condição para a musica tocar quando a tela de gameOver aparecer
+            somMorteMario.tocar();
+        }
         this.estadoAtual = estadoAtual;
     }
 
