@@ -20,12 +20,14 @@ public class Personagem extends Sprite {
     private int vidasMario = 3;
     Personagem personagem;
     ObjetosDoJogo objetosDoJogo;
+    private Hud hud;
 
-    public Personagem(Sprite sprite, TiledMapTileLayer coLayer, float mapWidth, ObjetosDoJogo objetosDoJogo){ // usado o TiledMapTileLayer para pode acessar a posição de cada tile
+    public Personagem(Sprite sprite, TiledMapTileLayer coLayer, float mapWidth, ObjetosDoJogo objetosDoJogo, Hud hud){ // usado o TiledMapTileLayer para pode acessar a posição de cada tile
         super(sprite);
         this.coLayer = coLayer;
         this.mapWidth = mapWidth;
         this.objetosDoJogo = objetosDoJogo;
+        this.hud = hud;
     }
 
     public void setCoLayer(TiledMapTileLayer coLayer) {
@@ -150,9 +152,7 @@ public class Personagem extends Sprite {
             velocidade.x = 0;
         }
     }
-
     gerenciador.verificarEntradaCano(getX(), getY(), getWidth(), getHeight());
-
 }
 
     private void moverMario() {
@@ -195,8 +195,8 @@ public class Personagem extends Sprite {
 
     public boolean Morreu(){
         if(vidasMario <= 0){
-            objetosDoJogo.setPontos(0);
-            objetosDoJogo.setTempo(0f);
+            hud.setPontos(0);
+            hud.setTempo(0f);
             return true;
         }
         return false;

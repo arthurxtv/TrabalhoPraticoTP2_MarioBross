@@ -2,10 +2,10 @@ package com.Luiz.SuperMario;
 
 import java.util.ArrayList;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
 
 public class GerenciadorColisao {
     //para musica
@@ -21,12 +21,15 @@ public class GerenciadorColisao {
     //tempo de controle. ele evita que aconteçam varias transições ao mesmo tempo
     private float tempoUltimaTransicao = 0f;
 
-    public GerenciadorColisao(TiledMapTileLayer coLayer, GerenciadorMusica musica, GameOver gameOver, ObjetosDoJogo objetosDoJogo, GerenciadorMapas gerenciadorMapas) {
+    private Hud hud;
+
+    public GerenciadorColisao(TiledMapTileLayer coLayer, GerenciadorMusica musica, GameOver gameOver, ObjetosDoJogo objetosDoJogo, Hud hud, GerenciadorMapas gerenciadorMapas) {
         this.coLayer = coLayer;
         this.musica = musica;
         this.gameOver = gameOver;
         this.objetosDoJogo = objetosDoJogo;
         this.gerenciadorMapas = gerenciadorMapas;
+        this.hud = hud;
 
         somMorteGoomba = Gdx.audio.newSound(Gdx.files.internal("michael.mp3"));
         somDano = Gdx.audio.newSound(Gdx.files.internal("hihi.mp3"));
@@ -38,15 +41,6 @@ public class GerenciadorColisao {
 
     public void setCoLayer(TiledMapTileLayer novaCamada) {
         this.coLayer = novaCamada;
-    }
-
-    public boolean isCellBlocked(float x, float y) {
-        if (coLayer == null) {
-            return false;
-        }
-
-        Cell cell = coLayer.getCell((int) (x / coLayer.getTileWidth()), (int) (y / coLayer.getTileHeight()));
-        return cell != null && cell.getTile() != null && cell.getTile().getProperties().containsKey("Blocked");
     }
 
     //Verifica se a tile é um cano (sistema de troca de mapa via cano)
@@ -69,6 +63,15 @@ public class GerenciadorColisao {
         }
     }
 
+    public boolean isCellBlocked(float x, float y) {
+        if (coLayer == null) {
+            return false;
+        }
+
+        Cell cell = coLayer.getCell((int) (x / coLayer.getTileWidth()), (int) (y / coLayer.getTileHeight()));
+        return cell != null && cell.getTile() != null && cell.getTile().getProperties().containsKey("Blocked");
+    }
+
     public void verificarColisaoInimigos(Personagem personagem, ArrayList<Goomba> goombas, ObjetosDoJogo jogo) {
         //o for foi feito de trás pra frente para ter uma remoção segura, como ele começa olhando pro vetor do inicio pro fim
         //pode acontecer de ser perdido a referencia do proximo elemento e dar erro, que foi o que aconteceu quando testei pela primeira vez
@@ -84,7 +87,8 @@ public class GerenciadorColisao {
                     //grito do michael kkkk
                     somMorteGoomba.play(1f);
 
-                    jogo.adicionarPontos(100);
+                    
+                    hud.adicionarPontos(100);
                 }
                 else {
                     boolean tomouDano = personagem.tomarDano();
