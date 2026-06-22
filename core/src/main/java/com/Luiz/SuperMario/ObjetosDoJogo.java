@@ -137,7 +137,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         personagem.update(Gdx.graphics.getDeltaTime(), gerenciadorColisao);
 
         for (Goomba g : goombas) {
-            g.update(Gdx.graphics.getDeltaTime());
+            g.update(Gdx.graphics.getDeltaTime(), gerenciadorColisao); // <--- Adicione o gerenciador aqui
         }
 
         gerenciadorColisao.verificarColisaoInimigos(personagem, goombas, this);

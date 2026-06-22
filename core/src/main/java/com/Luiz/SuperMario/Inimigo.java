@@ -19,7 +19,8 @@ public abstract class Inimigo extends Sprite{
         setSize(largura, altura);
     }
 
-    public abstract void update(float delta);
+    
+    public abstract void update(float delta, GerenciadorColisao gerenciador);
 
     public void inverterDirecao() {
         velocidadeX = -velocidadeX;
