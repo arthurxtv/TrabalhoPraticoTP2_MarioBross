@@ -60,6 +60,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
 
     private GerenciadorColisao gerenciadorColisao;
+    
+    private GerenciadorMapas gerenciadorMapas;
 
     @Override
     public void create() {
@@ -119,8 +121,14 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         
         telaGameOver = new GameOver(null, this);
 
+        gerenciadorMapas = new GerenciadorMapas(this);
+
         TiledMapTileLayer camadaColisao = (TiledMapTileLayer) map.getLayers().get(0);
-        gerenciadorColisao = new GerenciadorColisao(camadaColisao, musica, telaGameOver, this);
+        gerenciadorColisao = new GerenciadorColisao(camadaColisao, musica, telaGameOver, this, gerenciadorMapas);
+    }
+
+    public GerenciadorColisao getGerenciadorColisao() {
+        return gerenciadorColisao;
     }
 
     // MÉTODO PROVISÓRIAMENTE AQUI - ATÉ CRIAR A CLASSE DO HUD
@@ -235,6 +243,9 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         tempo = 0f;
 
         personagem.setVidasMario(3);
+
+        gerenciadorMapas.resetarParaMapaPrincipal();
+
         personagem.setPosition(0, 15);
 
         goombas.clear();

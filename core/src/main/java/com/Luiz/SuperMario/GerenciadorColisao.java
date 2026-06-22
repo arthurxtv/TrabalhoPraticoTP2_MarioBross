@@ -2,10 +2,10 @@ package com.Luiz.SuperMario;
 
 import java.util.ArrayList;
 
-import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
-import com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell;
 
 public class GerenciadorColisao {
     //para musica
@@ -16,19 +16,29 @@ public class GerenciadorColisao {
 
     private ObjetosDoJogo objetosDoJogo;
 
-    public GerenciadorColisao(TiledMapTileLayer coLayer, GerenciadorMusica musica, GameOver gameOver, ObjetosDoJogo objetosDoJogo) {
+    private GerenciadorMapas gerenciadorMapas;
+
+    //tempo de controle. ele evita que aconteçam varias transições ao mesmo tempo
+    private float tempoUltimaTransicao = 0f;
+
+    public GerenciadorColisao(TiledMapTileLayer coLayer, GerenciadorMusica musica, GameOver gameOver, ObjetosDoJogo objetosDoJogo, GerenciadorMapas gerenciadorMapas) {
         this.coLayer = coLayer;
         this.musica = musica;
         this.gameOver = gameOver;
         this.objetosDoJogo = objetosDoJogo;
+        this.gerenciadorMapas = gerenciadorMapas;
 
         somMorteGoomba = Gdx.audio.newSound(Gdx.files.internal("michael.mp3"));
         somDano = Gdx.audio.newSound(Gdx.files.internal("hihi.mp3"));
     }
 
-    private final TiledMapTileLayer coLayer;
+    private TiledMapTileLayer coLayer;
     private Sound somMorteGoomba;
     private Sound somDano;
+
+    public void setCoLayer(TiledMapTileLayer novaCamada) {
+        this.coLayer = novaCamada;
+    }
 
     public boolean isCellBlocked(float x, float y) {
         if (coLayer == null) {
@@ -37,6 +47,26 @@ public class GerenciadorColisao {
 
         Cell cell = coLayer.getCell((int) (x / coLayer.getTileWidth()), (int) (y / coLayer.getTileHeight()));
         return cell != null && cell.getTile() != null && cell.getTile().getProperties().containsKey("Blocked");
+    }
+
+    //Verifica se a tile é um cano (sistema de troca de mapa via cano)
+    public boolean isCellCano(float x, float y) {
+        if (coLayer == null) {
+            return false;
+        }
+
+        Cell cell = coLayer.getCell((int) (x / coLayer.getTileWidth()), (int) (y / coLayer.getTileHeight()));
+        return cell != null && cell.getTile() != null && cell.getTile().getProperties().containsKey("cano");
+    }
+
+    public void verificarEntradaCano(float x, float y, float width, float height) {
+        tempoUltimaTransicao += Gdx.graphics.getDeltaTime();
+
+        // Passa o centro do y do Mario para ver se teve a colisão com a boca do cano
+        if (tempoUltimaTransicao > 1.2f && isCellCano(x + width / 2f, y)) {
+            tempoUltimaTransicao = 0f; // Reseta o cronômetro
+            gerenciadorMapas.alternarMapa();
+        }
     }
 
     public void verificarColisaoInimigos(Personagem personagem, ArrayList<Goomba> goombas, ObjetosDoJogo jogo) {

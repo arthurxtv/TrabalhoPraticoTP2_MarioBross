@@ -28,6 +28,14 @@ public class Personagem extends Sprite {
         this.objetosDoJogo = objetosDoJogo;
     }
 
+    public void setCoLayer(TiledMapTileLayer coLayer) {
+        this.coLayer = coLayer;
+    }
+
+    public void setMapWidth(float mapWidth) {
+        this.mapWidth = mapWidth;
+    }
+
     public void draw(SpriteBatch spriteBatch){
         super.draw(spriteBatch);
     } 
@@ -142,6 +150,9 @@ public class Personagem extends Sprite {
             velocidade.x = 0;
         }
     }
+
+    gerenciador.verificarEntradaCano(getX(), getY(), getWidth(), getHeight());
+
 }
 
     private void moverMario() {
