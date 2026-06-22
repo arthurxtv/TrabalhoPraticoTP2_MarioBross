@@ -65,7 +65,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     public void create() {
         batch = new SpriteBatch(); 
 
-        map = new TmxMapLoader().load("mapa1.tmx");
+        map = new TmxMapLoader().load("mapa1.1.tmx");
         mapRenderer = new OrthogonalTiledMapRenderer(map);
 
         MapProperties props = map.getProperties();
