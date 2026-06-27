@@ -11,8 +11,8 @@ import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
-import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer; //desenhar texto, pesquisar
-import com.badlogic.gdx.utils.ScreenUtils; //novo import para definir cor do texto, pesquisar
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.utils.ScreenUtils;
 
 public class ObjetosDoJogo extends ApplicationAdapter {
     TiledMap map;
@@ -23,11 +23,10 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     Personagem personagem;
 
     private Texture texturaGoomba;
-    private ArrayList<Goomba> goombas; //mudei para arraylist para ter acesso a funções como por exemplo a de remover um elemento do array, coisa que o array normal não tem
+    private ArrayList<Goomba> goombas;
 
     private Hud hud;
 
-    //para musica
     private GerenciadorMusica musica;
     private GerenciadorMusica somMorteMario;
     
@@ -38,14 +37,13 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
     GameOver telaGameOver;
     
-    //foi criado essas variaveis para ter um controle do estado do jogo para saber quando chamar a janela de gameover
     private static final int jogando = 0;
     private static final int gameover = 1;
     private int estadoAtual = jogando;
 
-
     private GerenciadorColisao gerenciadorColisao;
     private GerenciadorMapas gerenciadorMapas;
+    private TransicaoCano transicaoCano; //novo campo
 
     @Override
     public void create() {
@@ -67,18 +65,14 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
-
-        // vai inicializar a lista dos Goombas usando a nova classe agora
         texturaGoomba = new Texture("Goomba.png");
         goombas = new ArrayList<>();
         
-        // Adiciona os Goomba com suas configurações originais (X, Y, Raio de movimento)
         for(int i = 0; i< 3; i++){
             float posx = 150 + (i*300);
             goombas.add(new Goomba(texturaGoomba, posx, 31f, 100));
         }
 
-        //colocar a musica do fundo
         musica = new GerenciadorMusica("MusicaFundo.mp3");
         musica.tocar();
 
@@ -88,8 +82,12 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
         gerenciadorMapas = new GerenciadorMapas(this);
 
+        transicaoCano = new TransicaoCano(personagem, gerenciadorMapas, musica); //argumentos do TransicaoCano
+
         TiledMapTileLayer camadaColisao = (TiledMapTileLayer) map.getLayers().get(0);
-        gerenciadorColisao = new GerenciadorColisao(camadaColisao, musica, telaGameOver, this, hud, gerenciadorMapas);
+        //transicaoCano como novo argumento de gerenciadorColisao
+        gerenciadorColisao = new GerenciadorColisao(camadaColisao, musica, telaGameOver, this, hud,
+                                                     gerenciadorMapas, transicaoCano); 
     }
     
     public GerenciadorColisao getGerenciadorColisao() {
@@ -99,16 +97,21 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     @Override
     public void render() {
         if(estadoAtual == jogando){
-        float contar = Gdx.graphics.getDeltaTime(); //pegar o tempo decorrido
+        float contar = Gdx.graphics.getDeltaTime();
         hud.update(contar);
 
-        personagem.update(Gdx.graphics.getDeltaTime(), gerenciadorColisao);
+        boolean travadoPorTransicao = transicaoCano.emTransicao(); //usado lá no personagem
 
-        for (Goomba g : goombas) {
-            g.update(Gdx.graphics.getDeltaTime(), gerenciadorColisao);
-        }
+        personagem.update(contar, gerenciadorColisao, travadoPorTransicao); //novo argumento
 
-        gerenciadorColisao.verificarColisaoInimigos(personagem, goombas, this);
+        transicaoCano.update(contar); //avança os estados, como vídeo/trocar mapa, pois ele está descendo o cano, deem uma olhada nisso dps
+
+        if (!travadoPorTransicao) { //Os Goombas e a colisão vão pausar durante a transição
+            for (Goomba g : goombas) {
+                g.update(contar, gerenciadorColisao);
+            }
+            gerenciadorColisao.verificarColisaoInimigos(personagem, goombas, this);
+        } 
 
         ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
 
@@ -132,6 +135,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         
         batch.end();
         hud.draw(batch, personagem.getVidasMario());
+
+        transicaoCano.render(batch); //desenha o vídeo
         }
         else if(estadoAtual == gameover){
             telaGameOver.render(Gdx.graphics.getDeltaTime());
@@ -149,7 +154,6 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         somMorteMario.dispose();
     }
 
-    //quando tiver o clique esse metodo vai ser chamado e tudo do jogo será reiniciado
     public void reiniciarjogo(){
         hud.setPontos(0);
         hud.setTempo(0f);
@@ -165,7 +169,6 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         somMorteMario.parar();
         musica.tocar();
 
-        //mudança do estado para a proxima vez que o personagem morrer  
         estadoAtual = jogando;
     }
 
@@ -174,7 +177,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     }
 
     public void setEstadoAtual(int estadoAtual) {
-        if (this.estadoAtual != gameover && estadoAtual == gameover) { //condição para a musica tocar quando a tela de gameOver aparecer
+        if (this.estadoAtual != gameover && estadoAtual == gameover) {
             somMorteMario.tocar();
         }
         this.estadoAtual = estadoAtual;
