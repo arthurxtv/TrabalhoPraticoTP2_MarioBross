@@ -56,13 +56,13 @@ public class GerenciadorMapas {
         // atualiza o personagem e sua posição
         jogo.personagem.setCoLayer(novaCamadaColisao);
         jogo.personagem.setMapWidth(jogo.mapWidth);
+        jogo.personagem.getVelocidade().set(0, 0);
         jogo.personagem.setPosition(novaPosicaoX, novaPosicaoY);
     }
 
     public void resetarParaMapaPrincipal() {
         this.mapaAtual = MAPA_SUBTERRANEO;
         alternarMapa();
-        jogo.personagem.setPosition(0, 15);
     }
 
     public int getMapaAtual() {

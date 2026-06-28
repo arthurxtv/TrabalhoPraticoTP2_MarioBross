@@ -178,7 +178,11 @@ public class Personagem extends Sprite {
             noChao = false;
         }
     }
-
+    
+    public Vector2 getVelocidade() {
+        return this.velocidade;
+    }
+    
     public boolean tomarDano(){
         if(vidasMario > 0){
             vidasMario --;
