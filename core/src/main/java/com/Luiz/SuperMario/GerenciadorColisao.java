@@ -100,6 +100,26 @@ public class GerenciadorColisao {
         }
     }
 
+    public void verificarColisaoBonus(float x, float y, float width, float height) {
+        float checkX = x + width / 2f;
+        float checkY = y + height; // topo do Mario
+
+        if (isBonus(checkX, checkY)) {
+            int tileX = (int) (checkX / coLayer.getTileWidth());
+            int tileY = (int) (checkY / coLayer.getTileHeight());
+
+            Cell cell = coLayer.getCell(tileX, tileY);
+        }
+    }
+
+    public boolean isBonus(float x, float y) {
+        if (coLayer == null) {
+            return false;
+        }
+        Cell cell = coLayer.getCell((int) (x / coLayer.getTileWidth()), (int) (y / coLayer.getTileHeight()));
+        return cell != null && cell.getTile() != null && cell.getTile().getProperties().containsKey("Bonus");
+    }
+
     private boolean colisaMeg(float marioX, float marioY, float marioWidth, float marioHeight, float inimigoX, float inimigoY, float inimigoWidth, float inimigoHeight) {
     return marioX + marioWidth > inimigoX && 
            marioX < inimigoX + inimigoWidth && 

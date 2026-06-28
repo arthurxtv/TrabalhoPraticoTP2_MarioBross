@@ -72,13 +72,13 @@ public class Personagem extends Sprite {
 
         //subida
         if(velocidade.y > 0){
-            conlisaoY = gerenciador.isCellBlocked(getX(),(getY() + getHeight()));
+            conlisaoY = gerenciador.isCellBlocked(getX(),(getY() + getHeight())) || gerenciador.isBonus(getX(),(getY() + getHeight()));
 
             if(!conlisaoY){
-                conlisaoY = gerenciador.isCellBlocked((getX() + getWidth() / 2),getY() + getHeight());
+                conlisaoY = gerenciador.isCellBlocked((getX() + getWidth() / 2),getY() + getHeight()) || gerenciador.isBonus(getX() + getWidth()/2, getY()+getHeight());
             }
             if(!conlisaoY){
-                conlisaoY = gerenciador.isCellBlocked(getX() + getWidth(), getY() + getHeight());
+                conlisaoY = gerenciador.isCellBlocked(getX() + getWidth(), getY() + getHeight()) || gerenciador.isBonus(getX() + getWidth(), getY() + getHeight());
             }
             if (conlisaoY) {
                 velocidade.y = -50f; 
@@ -89,13 +89,13 @@ public class Personagem extends Sprite {
 
             //descida
         }else if(velocidade.y < 0){
-            conlisaoY = gerenciador.isCellBlocked(getX(), getY());
+            conlisaoY = gerenciador.isCellBlocked(getX(), getY()) || gerenciador.isBonus(getX(), getY());
 
             if(!conlisaoY){
-                conlisaoY = gerenciador.isCellBlocked (getX() + getWidth() / 2, getY());
+                conlisaoY = gerenciador.isCellBlocked (getX() + getWidth() / 2, getY()) || gerenciador.isBonus(getX() + getWidth()/2, getY());
             }
             if(!conlisaoY){
-                conlisaoY = gerenciador.isCellBlocked(getX() + getWidth(), getY());
+                conlisaoY = gerenciador.isCellBlocked(getX() + getWidth(), getY()) || gerenciador.isBonus(getX() + getWidth(), getY());
             }
             if(conlisaoY){
                 velocidade.y = 0;
@@ -111,13 +111,13 @@ public class Personagem extends Sprite {
     boolean colisaoX = false;
     //esquerda
     if(velocidade.x < 0){
-        colisaoX = gerenciador.isCellBlocked(getX(), getY() + getHeight());
+        colisaoX = gerenciador.isCellBlocked(getX(), getY() + getHeight()) || gerenciador.isBonus(getX(), getY() + getHeight());
 
         if(!colisaoX){
-            colisaoX = gerenciador.isCellBlocked(getX(), (getY() + getHeight() / 2));
+            colisaoX = gerenciador.isCellBlocked(getX(), (getY() + getHeight() / 2)) || gerenciador.isBonus(getX(), (getY() + getHeight() / 2));
         }
         if(!colisaoX){
-            colisaoX = gerenciador.isCellBlocked((getX()), (getY()));
+            colisaoX = gerenciador.isCellBlocked((getX()), (getY())) || gerenciador.isBonus((getX()), (getY()));
         }
         if(colisaoX){
             setX(oldX);
@@ -125,12 +125,12 @@ public class Personagem extends Sprite {
         }
         //direita
         }else if(velocidade.x > 0){
-        colisaoX = gerenciador.isCellBlocked(getX() + getWidth(), getY() + getHeight());
+        colisaoX = gerenciador.isCellBlocked(getX() + getWidth(), getY() + getHeight()) || gerenciador.isBonus(getX() + getWidth(), getY() + getHeight());
         if(!colisaoX){
-            colisaoX = gerenciador.isCellBlocked((getX() + getWidth()), (getY() + getHeight() /2));
+            colisaoX = gerenciador.isCellBlocked((getX() + getWidth()), (getY() + getHeight() /2)) ||  gerenciador.isBonus((getX() + getWidth()), (getY() + getHeight() /2));
         }
         if(!colisaoX){
-            colisaoX = gerenciador.isCellBlocked((getX() + getWidth()), (getY()));
+            colisaoX = gerenciador.isCellBlocked((getX() + getWidth()), (getY())) || gerenciador.isBonus((getX() + getWidth()), (getY()));
         }
         if(colisaoX){
             setX(oldX);

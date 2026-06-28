@@ -68,8 +68,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         texturaGoomba = new Texture("Goomba.png");
         goombas = new ArrayList<>();
         
-        for(int i = 0; i< 3; i++){
-            float posx = 150 + (i*300);
+        for(int i = 0; i< 50; i++){
+            float posx = 150 + (i*100);
             goombas.add(new Goomba(texturaGoomba, posx, 31f, 100));
         }
 
@@ -162,7 +162,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         personagem.setPosition(0, 15);
 
         goombas.clear();
-        for(int i = 0; i< 3; i++){
+        for(int i = 0; i< 50; i++){
             float posx = 150 + (i*300);
             goombas.add(new Goomba(texturaGoomba, posx, 31f, 100));
         }
