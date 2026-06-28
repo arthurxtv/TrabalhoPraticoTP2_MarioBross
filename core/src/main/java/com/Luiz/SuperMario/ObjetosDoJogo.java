@@ -1,6 +1,7 @@
 package com.Luiz.SuperMario;
 
 import java.util.ArrayList;
+
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -36,9 +37,11 @@ public class ObjetosDoJogo extends ApplicationAdapter {
     float halfH;
 
     GameOver telaGameOver;
+    TelaVitoria telaVitoria;
     
     private static final int jogando = 0;
     private static final int gameover = 1;
+    private static final int venceu = 2;
     private int estadoAtual = jogando;
 
     private GerenciadorColisao gerenciadorColisao;
@@ -67,11 +70,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
         texturaGoomba = new Texture("Goomba.png");
         goombas = new ArrayList<>();
-        
-        for(int i = 0; i< 50; i++){
-            float posx = 150 + (i*100);
-            goombas.add(new Goomba(texturaGoomba, posx, 31f, 100));
-        }
+            
+        inicializarGoombas(); //inicializa os goombas
 
         musica = new GerenciadorMusica("MusicaFundo.mp3");
         musica.tocar();
@@ -79,6 +79,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         somMorteMario = new GerenciadorMusica("espera-eu-chegar.mp3");
         
         telaGameOver = new GameOver(null, this);
+        telaVitoria = new TelaVitoria(this);
 
         gerenciadorMapas = new GerenciadorMapas(this);
 
@@ -113,6 +114,13 @@ public class ObjetosDoJogo extends ApplicationAdapter {
             gerenciadorColisao.verificarColisaoInimigos(personagem, goombas, this);
         } 
 
+        //verifica se o mário ganhou.
+        if (gerenciadorMapas.getMapaAtual() == GerenciadorMapas.MAPA_PRINCIPAL && 
+            personagem.getX() >= (mapWidth - 60f)) {
+            musica.parar();
+            setEstadoAtual(venceu);
+        }
+
         ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
 
         halfW = camera.viewportWidth / 2;
@@ -140,6 +148,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         }
         else if(estadoAtual == gameover){
             telaGameOver.render(Gdx.graphics.getDeltaTime());
+        }else if (estadoAtual == venceu) {
+            telaVitoria.render(Gdx.graphics.getDeltaTime());
         }
     }
 
@@ -152,6 +162,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         hud.dispose();
         musica.dispose();
         somMorteMario.dispose();
+        if (telaVitoria != null) telaVitoria.dispose();
     }
 
     public void reiniciarjogo(){
@@ -164,11 +175,8 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         personagem.setPulo(450);
         
 
-        goombas.clear();
-        for(int i = 0; i< 50; i++){
-            float posx = 150 + (i*300);
-            goombas.add(new Goomba(texturaGoomba, posx, 31f, 100));
-        }
+        inicializarGoombas();
+
         somMorteMario.parar();
         musica.tocar();
         hud.setMensagemBonus("");
@@ -178,6 +186,14 @@ public class ObjetosDoJogo extends ApplicationAdapter {
 
     public int getEstadoAtual() {
         return estadoAtual;
+    }
+
+    void inicializarGoombas() {
+        goombas.clear();
+        for(int i = 0; i< 40; i++){
+            float posx = 150 + (i*300);
+            goombas.add(new Goomba(texturaGoomba, posx, 31f, 100));
+        }
     }
 
     public void setEstadoAtual(int estadoAtual) {
