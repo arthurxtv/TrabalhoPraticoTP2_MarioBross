@@ -159,7 +159,10 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         hud.setTempo(0f);
         gerenciadorMapas.resetarParaMapaPrincipal();
         personagem.setVidasMario(3);
-        personagem.setPosition(0, 15);
+        personagem.setBounds(0, 15, 22f, 29f);
+        personagem.setVelocidadeMov(60*2);
+        personagem.setPulo(450);
+        
 
         goombas.clear();
         for(int i = 0; i< 50; i++){
@@ -168,6 +171,7 @@ public class ObjetosDoJogo extends ApplicationAdapter {
         }
         somMorteMario.parar();
         musica.tocar();
+        hud.setMensagemBonus("");
 
         estadoAtual = jogando;
     }

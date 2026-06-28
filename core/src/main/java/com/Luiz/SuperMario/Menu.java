@@ -19,7 +19,6 @@ public class Menu extends ApplicationAdapter {
 
     private BitmapFont font;
 
-    private final String titulo = "SUPER MARIO BROSS";
     private final String iniciar = "> INICIAR";
     private final String sair = "SAIR";
 
@@ -30,7 +29,7 @@ public class Menu extends ApplicationAdapter {
         batch = new SpriteBatch();
 
         // define o background com uma imagem do Mário.
-        backgroundTexture = new Texture("imagem_mario.png");
+        backgroundTexture = new Texture("inicio.png");
         background = new Sprite(backgroundTexture);
         background.setColor(1f, 1f, 1f, 0.35f);
 
@@ -41,8 +40,8 @@ public class Menu extends ApplicationAdapter {
         // Centraliza o background
         float screenW = Gdx.graphics.getWidth();
         float screenH = Gdx.graphics.getHeight();
-        background.setSize(screenW, screenH);
-        background.setPosition(0, 0);
+        background.setSize( 500, 150f);
+        background.setPosition((screenW - 500f)/2f, (screenH -150f)/ 1f);
     }
 
     @Override
@@ -74,11 +73,6 @@ public class Menu extends ApplicationAdapter {
         batch.setColor(1f, 1f, 1f, 1f);
         batch.setColor(1f, 1f, 1f, 1f);
         background.draw(batch);
-
-        // titulo
-        font.getData().setScale(1.5f);
-        font.setColor(Color.WHITE);
-        font.draw(batch, titulo, Gdx.graphics.getWidth() / 2f, Gdx.graphics.getHeight() - 60, 0, Align.center, false);
 
         // botoes
         font.getData().setScale(1.2f);

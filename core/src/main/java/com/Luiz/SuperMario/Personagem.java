@@ -5,17 +5,20 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
 public class Personagem extends Sprite {
     private float mapWidth;
     private float gravidade  = -1100f;
-    private float pulo = 430;
+    private float pulo = 450;
+    private float puloMaximo = 550;
     private float chao = 31f;
     private boolean noChao = true;
     private boolean olhandoParaDireita = true;
     private Vector2 velocidade = new Vector2();
     private float velocidadeMov = 60 * 2;
+    private float velocidadeMovMaximo = 230;
     private TiledMapTileLayer coLayer;
     private int vidasMario = 3;
     Personagem personagem;
@@ -73,12 +76,21 @@ public class Personagem extends Sprite {
         //subida
         if(velocidade.y > 0){
             conlisaoY = gerenciador.isCellBlocked(getX(),(getY() + getHeight())) || gerenciador.isBonus(getX(),(getY() + getHeight()));
+            if(gerenciador.isBonus(getX(),getY() + getHeight()) == true){
+                bonus();
+            }
 
             if(!conlisaoY){
                 conlisaoY = gerenciador.isCellBlocked((getX() + getWidth() / 2),getY() + getHeight()) || gerenciador.isBonus(getX() + getWidth()/2, getY()+getHeight());
+                if(gerenciador.isBonus(getX() + getWidth()/2, getY()+getHeight()) == true){
+                    bonus();
+                }
             }
             if(!conlisaoY){
                 conlisaoY = gerenciador.isCellBlocked(getX() + getWidth(), getY() + getHeight()) || gerenciador.isBonus(getX() + getWidth(), getY() + getHeight());
+                if(gerenciador.isBonus(getX() + getWidth(), getY() + getHeight()) == true){
+                    bonus();
+                }
             }
             if (conlisaoY) {
                 velocidade.y = -50f; 
@@ -194,4 +206,46 @@ public class Personagem extends Sprite {
     public void setVidasMario(int vidasMario) {
         this.vidasMario = vidasMario;
     }    
+
+    public void bonus(){
+        int numeroAleatorio = MathUtils.random(1,3);
+        if(numeroAleatorio == 1){
+            this.velocidadeMov+=50;
+            hud.mostrarBonus("+50 VELOCIDADE");
+            if(this.velocidadeMov > velocidadeMovMaximo){
+                this.velocidadeMov = velocidadeMovMaximo;
+                hud.mostrarBonus("VELOCIDADE MÁXIMA ANTIGIDA");
+            }
+        }
+        else if(numeroAleatorio == 2){
+            this.pulo+=50;
+            hud.mostrarBonus("+50 PULO");
+            if(this.pulo > puloMaximo){
+                this.pulo = puloMaximo;
+                hud.mostrarBonus("LIMITE DE PULO ANTIGO");
+            }
+        }
+        else if(numeroAleatorio == 3){
+            hud.mostrarBonus("+ TAMANHO");
+            this.setSize(30, 40f);
+            hud.mostrarBonus(" + TAMANHO MÁXIMO");
+        }
+    }
+
+    public float getPulo() {
+        return pulo;
+    }
+
+    public void setPulo(float pulo) {
+        this.pulo = pulo;
+    }
+
+    public float getVelocidadeMov() {
+        return velocidadeMov;
+    }
+
+    public void setVelocidadeMov(float velocidadeMov) {
+        this.velocidadeMov = velocidadeMov;
+    }
+    
 }

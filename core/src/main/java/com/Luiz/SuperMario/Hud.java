@@ -11,6 +11,8 @@ public class Hud {
     private BitmapFont fonte;
     private int pontos = 0;
     private OrthographicCamera cameraFixa; // camera fixada, usada para placar
+    public String mensagemBonus = "";
+    
 
     // contagem de tempo
     private BitmapFont timer;
@@ -44,6 +46,10 @@ public class Hud {
         this.tempo += deltaTime;
     }
 
+    public void mostrarBonus(String texto){
+       this.mensagemBonus = texto; 
+    }
+
     public void dispose(){
         fonte.dispose();
         timer.dispose();
@@ -67,8 +73,11 @@ public class Hud {
         mundo.draw(batch, "MUNDO\n" + numeroDoMundo, Gdx.graphics.getWidth() - 100, Gdx.graphics.getHeight() - 20); 
 
         //para as vidas
-        fonte.draw(batch, "VIDAS\n" + vidas, Gdx.graphics.getWidth() /2f - 50 ,Gdx.graphics.getHeight() - 80);
+        fonte.draw(batch, "VIDAS\n" + vidas, Gdx.graphics.getWidth() /3f - 60 ,Gdx.graphics.getHeight() - 20);
 
+        if(!mensagemBonus.isEmpty()){
+            fonte.draw(batch, "BÔNUS\n" + mensagemBonus, Gdx.graphics.getWidth() - 350, Gdx.graphics.getHeight()-   20);
+        }
         batch.end();
     }
 
@@ -98,5 +107,13 @@ public class Hud {
 
     public void adicionarPontos(int quantidade) {
         this.pontos += quantidade;
+    }
+
+    public String getMensagemBonus() {
+        return mensagemBonus;
+    }
+
+    public void setMensagemBonus(String mensagemBonus) {
+        this.mensagemBonus = mensagemBonus;
     }
 }
